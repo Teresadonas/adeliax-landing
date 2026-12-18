@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recupera pacientes que no han vuelto a tu clínica | Adeliax</title>
+<meta name="description" content="Para clínicas con huecos en su agenda: un asistente de IA escribe por WhatsApp a tus pacientes que no han vuelto, con tu nombre y huecos reales. Mínimo 10 pacientes de vuelta en 30 días.">
+<link rel="canonical" href="https://www.adeliax.com/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Teresa García-Donas">
+<meta name="theme-color" content="#14133A">
+<!-- Vista previa al compartir el enlace (WhatsApp, LinkedIn, Facebook…) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Adeliax">
+<meta property="og:url" content="https://www.adeliax.com/">
+<meta property="og:title" content="Tus próximos pacientes ya están en tu base de datos | Adeliax">
+<meta property="og:description" content="Asistente de IA que escribe por WhatsApp a los pacientes que no han vuelto a tu clínica. Mínimo 10 pacientes de vuelta en 30 días o sigo gratis.">
+<meta property="og:image" content="https://www.adeliax.com/img/og-adeliax.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Datos de empresa en el formato que leen Google y los asistentes de IA (schema.org) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.adeliax.com/#empresa",
+      "name": "Adeliax",
+      "url": "https://www.adeliax.com/",
+      "logo": "https://www.adeliax.com/img/favicon.png",
+      "email": "hola@adeliax.com",
+      "founder": { "@id": "https://www.adeliax.com/#teresa" },
+      "areaServed": { "@type": "Country", "name": "España" },
+      "knowsLanguage": "es"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.adeliax.com/#teresa",
+      "name": "Teresa García-Donas",
+      "jobTitle": "Fundadora de Adeliax",
+      "worksFor": { "@id": "https://www.adeliax.com/#empresa" }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://www.adeliax.com/#servicio",
+      "name": "Recuperación de pacientes por WhatsApp para clínicas",
+      "serviceType": "Reactivación de pacientes con asistente de IA",
+      "provider": { "@id": "https://www.adeliax.com/#empresa" },
+      "areaServed": { "@type": "Country", "name": "España" },
+      "audience": { "@type": "BusinessAudience", "audienceType": "Clínicas privadas con huecos en su agenda" },
+      "description": "Un asistente de IA escribe por WhatsApp, en nombre de la clínica y con su tono, a los pacientes que no han vuelto, y les ofrece huecos reales de la agenda. No trata datos de salud en los mensajes, se identifica como asistente de la clínica y deja de escribir a quien lo pida. Piloto de 30 días: mínimo 10 pacientes de vuelta; la clínica paga solo por los pacientes que acuden."
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.adeliax.com/#pagina",
+      "url": "https://www.adeliax.com/",
+      "name": "Recupera pacientes que no han vuelto a tu clínica",
+      "inLanguage": "es-ES",
+      "about": { "@id": "https://www.adeliax.com/#servicio" },
+      "publisher": { "@id": "https://www.adeliax.com/#empresa" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "¿Se van a molestar mis pacientes?", "acceptedAnswer": { "@type": "Answer", "text": "Les escribe su clínica con un mensaje corto y cordial, sin cadenas de mensajes ni insistencia. Quien no quiera más mensajes no los recibe. La clínica aprueba los textos antes de enviarlos." } },
+        { "@type": "Question", "name": "¿Es legal escribirles?", "acceptedAnswer": { "@type": "Answer", "text": "Solo se escribe a personas que ya son pacientes de la clínica y que dieron su teléfono. Los mensajes no incluyen datos de salud, se identifican con el nombre de la clínica y permiten dejar de recibirlos. La clínica es responsable de los datos y Adeliax los trata por encargo, con contrato." } },
+        { "@type": "Question", "name": "¿Funciona con mi programa de citas?", "acceptedAnswer": { "@type": "Answer", "text": "Basta con poder sacar la lista de pacientes y conocer los huecos libres. Se comprueba antes de la llamada y la clínica no tiene que aprender a usar nada nuevo." } },
+        { "@type": "Question", "name": "¿Qué cuenta como paciente recuperado?", "acceptedAnswer": { "@type": "Answer", "text": "Un paciente sin cita prevista que recibe el mensaje y acude a una sesión. Si reserva y no viene, o si ya tenía cita, no cuenta." } }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* ── Fuentes de la web de Adeliax (alojadas en local, carga rápida) ── */
+  @font-face{font-family:"Fraunces";font-style:normal;font-weight:300 600;font-display:swap;src:url("fonts/fraunces-normal-latin.woff2") format("woff2")}
+  @font-face{font-family:"Fraunces";font-style:italic;font-weight:300 600;font-display:swap;src:url("fonts/fraunces-italic-latin.woff2") format("woff2")}
+  @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/plus-jakarta-sans-latin.woff2") format("woff2")}
+  @font-face{font-family:"Montserrat";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/montserrat-latin.woff2") format("woff2")}
+
+  /* ── Colores de adeliax.com: índigo, crema y coral ── */
+  :root{
+    --ink:#14133A; --char:#1C1B4A; --char-2:#24235A; --indigo:#2B2A6F;
+    --cream:#FAF7F2; --cream-2:#D9D5EA; --muted:#ABA8CC;
+    --coral:#F26B5B; --coral-2:#F48A7D; --coral-text:#B83C2C; --text-light:#55556E;
+    --line:rgba(250,247,242,.14); --line-dark:rgba(20,19,58,.12);
+    --serif:"Fraunces",Georgia,"Times New Roman",serif;
+    --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--ink);color:var(--cream-2);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  h1,h2,h3{font-family:var(--serif);color:var(--cream);font-weight:400;line-height:1.1;text-wrap:balance}
+  em{font-style:italic;color:var(--coral)}
+  .wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+  .narrow{width:min(760px,100% - 32px);margin-inline:auto}
+
+  /* ── Botón principal (mismo estilo que la web) ── */
+  .btn{
+    position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:56px;padding:17px 34px;border-radius:999px;background:var(--coral);color:var(--ink);
+    font-weight:700;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;
+    transition:color .3s var(--ease),transform .3s var(--ease);
+  }
+  .btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--cream);transform:translateY(101%);transition:transform .5s var(--ease)}
+  .btn:hover::before,.btn:focus-visible::before{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid var(--coral-2);outline-offset:4px}
+  .btn svg{flex:0 0 auto;transition:transform .3s var(--ease)}
+  .btn:hover svg{transform:translateX(4px)}
+  .btn--small{min-height:44px;padding:10px 20px;font-size:.72rem}
+  .cta{text-align:center;margin-top:34px}
+  .cta .bajo{margin-top:14px;font-size:.92rem;color:var(--muted)}
+  .cta .bajo b{color:var(--cream-2);font-weight:600}
+
+  /* ── Portada ── */
+  .hero{position:relative;padding:28px 0 60px;text-align:center;overflow:hidden;overflow:clip}  /* el resplandor de fondo no debe ensanchar la página en móvil */
+  .hero-ancho{width:min(1080px,100% - 32px);margin-inline:auto}
+  .hero::before{
+    content:"";position:absolute;inset:-10% -20% auto;height:640px;z-index:-1;pointer-events:none;
+    background:radial-gradient(closest-side at 50% 30%,rgba(242,107,91,.16),transparent 70%),
+               radial-gradient(closest-side at 20% 60%,rgba(43,42,111,.9),transparent 80%);
+  }
+  .nicho{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cream)}
+  .nicho::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(242,107,91,.22)}
+  .hero h1{font-size:clamp(1.9rem,4.2vw,3.25rem);font-weight:300;letter-spacing:-.02em;margin:16px auto 0;max-width:32ch}
+  .hero h1 strong{font-weight:500}
+  .hero .sub{margin:12px auto 0;max-width:860px;font-size:clamp(1.05rem,1.8vw,1.22rem);color:var(--cream-2)}
+  .hero .sub b{color:var(--cream);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px;list-style:none}
+  .chips li{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--cream);background:var(--char);border:1px solid var(--line);border-radius:999px;padding:8px 15px}
+  .chips svg{color:var(--coral)}
+
+  /* ── VSL ── */
+  /* El vídeo se ajusta a la altura de la pantalla para que el botón se vea sin hacer scroll */
+  .vsl-zona{width:min(100%,clamp(420px,calc((100svh - 470px) * 1.778),760px));margin:20px auto 0}
+  .vsl-titulo{text-align:center;margin-bottom:10px;color:var(--muted);font-size:.95rem}
+  .vsl-titulo b{color:var(--cream);font-weight:600}
+  .vsl{position:relative;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;background:var(--char);box-shadow:0 30px 80px -30px rgba(0,0,0,.7),0 0 0 1px var(--line)}
+  .vsl iframe,.vsl video{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .vsl-poster{position:absolute;inset:0;width:100%;height:100%;border:0;cursor:pointer;background:var(--char);display:block;color:inherit;font:inherit}
+  .vsl-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  /* Avance sin sonido en bucle encima de la miniatura: aparece con un fundido cuando ya se puede reproducir */
+  .vsl-poster .vsl-avance{object-fit:cover;opacity:0;transition:opacity .7s var(--ease)}
+  .vsl-poster .vsl-avance.ver{opacity:1}
+  .vsl-poster .capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 0 5% 5%;text-align:left;background:radial-gradient(ellipse 60% 55% at 0% 100%,rgba(20,19,58,.8),transparent)}
+  .play{width:78px;height:78px;border-radius:50%;background:var(--coral);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(242,107,91,.2);transition:transform .3s var(--ease)}
+  .vsl-poster:hover .play{transform:scale(1.07)}
+  .play svg{margin-left:5px}
+  .vsl-poster .sonido{display:flex;align-items:center;gap:14px}
+  .vsl-poster .sonido-txt{font-size:.9rem;font-weight:600;color:var(--cream);line-height:1.3;max-width:12ch}
+  .vsl-poster .sonido-txt small{display:block;margin-top:2px;font-size:.8rem;font-weight:400;color:var(--cream-2);font-variant-numeric:tabular-nums}
+  .vsl-aviso{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--cream);color:var(--ink);font-size:.85rem;font-weight:600;border-radius:999px;padding:8px 16px;display:none;white-space:nowrap}
+  .vsl-aviso.ver{display:block}
+
+  /* ── Reproductor propio del VSL ── */
+  .vp{position:absolute;inset:0;background:#000;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .vp video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;cursor:pointer}
+  .vp.oculto,.vp.oculto video{cursor:none}
+  .vp button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .vp :focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:8px}
+  /* degradado inferior para que los controles se lean sobre cualquier imagen */
+  .vp-sombra{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg,rgba(10,9,32,.88),rgba(10,9,32,0));pointer-events:none;transition:opacity .35s var(--ease)}
+  .vp-barra{position:absolute;left:0;right:0;bottom:0;padding:0 16px 12px;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+  .vp.oculto .vp-barra,.vp.oculto .vp-sombra{opacity:0;transform:translateY(6px);pointer-events:none}
+  .vp.oculto .vp-sombra{transform:none}
+  /* progreso */
+  .vp-prog{position:relative;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+  .vp-pista{position:relative;width:100%;height:4px;border-radius:4px;background:rgba(250,247,242,.22);overflow:hidden;transition:height .2s var(--ease)}
+  .vp-prog:hover .vp-pista,.vp-prog.arrastra .vp-pista{height:6px}
+  .vp-buf,.vp-hecho{position:absolute;left:0;top:0;bottom:0;width:0}
+  .vp-buf{background:rgba(250,247,242,.3)}
+  .vp-hecho{background:var(--coral)}
+  .vp-bola{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(242,107,91,.25);transform:scale(0);transition:transform .2s var(--ease)}
+  .vp-prog:hover .vp-bola,.vp-prog.arrastra .vp-bola,.vp-prog:focus-visible .vp-bola{transform:scale(1)}
+  .vp-tip{position:absolute;bottom:22px;left:0;transform:translateX(-50%);padding:4px 8px;border-radius:6px;background:var(--cream);color:var(--ink);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;transition:opacity .15s}
+  .vp-prog:hover .vp-tip,.vp-prog.arrastra .vp-tip{opacity:1}
+  /* botones */
+  .vp-ctrl{display:flex;align-items:center;gap:4px;margin-top:2px}
+  .vp-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;color:var(--cream);transition:background .2s}
+  .vp-btn:hover{background:rgba(250,247,242,.12)}
+  .vp-btn svg{width:22px;height:22px}
+  .vp-tiempo{margin-left:8px;font-size:.85rem;font-weight:600;color:var(--cream);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .vp-tiempo span{color:var(--muted);font-weight:500}
+  .vp-hueco{flex:1}
+  .vp-vel{min-width:48px;height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(250,247,242,.3)!important;font-size:.8rem!important;font-weight:700;color:var(--cream);font-variant-numeric:tabular-nums;transition:background .2s,border-color .2s}
+  .vp-vel:hover{background:rgba(250,247,242,.12)}
+  .vp-vel.activa{background:var(--coral);border-color:var(--coral)!important;color:var(--ink)}
+  /* icono central que aparece un instante al pausar o reanudar */
+  .vp-flash{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(20,19,58,.72);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7);pointer-events:none}
+  .vp-flash.ver{animation:vpFlash .6s var(--ease)}
+  .vp-flash svg{width:36px;height:36px;color:var(--cream)}
+  @keyframes vpFlash{0%{opacity:.95;transform:scale(.8)}100%{opacity:0;transform:scale(1.25)}}
+  /* cargando */
+  .vp-carga{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:4px solid rgba(250,247,242,.2);border-top-color:var(--coral);animation:vpGira .8s linear infinite;display:none;pointer-events:none}
+  .vp.cargando .vp-carga{display:block}
+  @keyframes vpGira{to{transform:rotate(360deg)}}
+  /* pantalla final */
+  .vp-fin{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(43,42,111,.92),rgba(20,19,58,.97))}
+  .vp.terminado .vp-fin{display:flex}
+  .vp.terminado .vp-barra,.vp.terminado .vp-sombra{opacity:0;pointer-events:none}
+  .vp-fin h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.3rem,3.4vw,2rem);line-height:1.15;color:var(--cream)}
+  .vp-fin h3 em{color:var(--coral)}
+  .vp-fin .btn{width:auto;gap:22px;padding:12px 26px;box-shadow:0 14px 34px -12px rgba(242,107,91,.6),0 0 0 5px rgba(242,107,91,.14)}
+  .vp-fin .btn .txt-btn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left}
+  .vp-fin .btn small{display:block;font-size:.74rem;font-weight:600;letter-spacing:.01em;text-transform:none;opacity:.8;margin-top:4px}
+  .vp-otra{display:inline-flex;align-items:center;gap:8px;font-size:.88rem!important;font-weight:600;color:var(--cream-2)!important;padding:8px 14px;border-radius:999px}
+  .vp-otra:hover{color:var(--cream)!important;background:rgba(250,247,242,.08)}
+  .vp:fullscreen{border-radius:0}
+  @media (max-width:600px){
+    .vp-barra{padding:0 8px 6px}
+    .vp-btn{width:36px;height:36px}
+    .vp-btn svg{width:20px;height:20px}
+    .vp-atras{display:none!important}
+    .vp-tiempo{font-size:.75rem;margin-left:4px}
+    .vp-fin{gap:10px}
+    .vp-fin .btn{font-size:.9rem;padding:12px 18px}
+    .vp-fin .btn small{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.vp-flash.ver{animation:none}}
+
+  .hero .cta{margin-top:20px}
+
+  /* ── Secciones ── */
+  section{padding:90px 0}
+  .alt{background:var(--char)}
+  .claro{background:var(--cream);color:var(--text-light)}
+  .claro h2,.claro h3{color:var(--ink)}
+  .claro em{color:var(--coral-text)}
+  .eyebrow{display:block;font-size:.76rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--coral);margin-bottom:16px}
+  .claro .eyebrow{color:var(--coral-text)}
+  .titulo{font-size:clamp(2rem,4.6vw,3.3rem);font-weight:300;letter-spacing:-.015em}
+  .entradilla{margin-top:18px;font-size:1.1rem;max-width:640px}
+  .centro{text-align:center}
+  .centro .entradilla{margin-inline:auto}
+
+  /* ── El dolor ── */
+  .dolores{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:46px}
+  .dolores.solo{grid-template-columns:1fr;max-width:680px;margin-inline:auto}
+  .dolor{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:34px 30px}
+  .dolor .ico{width:52px;height:52px;border-radius:14px;background:rgba(242,107,91,.13);color:var(--coral);display:flex;align-items:center;justify-content:center}
+  .dolor h3{font-size:clamp(1.45rem,2.4vw,1.8rem);margin-top:22px}
+  .dolor p{margin-top:14px}
+  .dolor p + p{margin-top:10px}
+  .dolor .seco{color:var(--cream);font-weight:600}
+
+  /* ── La solución ── */
+  .solucion{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .lista{list-style:none;margin-top:30px;display:grid;gap:18px}
+  .lista li{display:flex;gap:14px;align-items:flex-start}
+  .tic{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--coral);color:var(--ink);display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .lista b{color:var(--ink);font-weight:700}
+  .pasos-sistema .tic{font-family:var(--serif);font-size:.95rem;font-weight:600}
+  /* Criterios de seguridad del asistente (bajo los pasos y el chat) */
+  .seguridad{grid-column:1/-1;background:#fff;border:1px solid var(--line-dark);border-radius:var(--radius);padding:30px 32px}
+  .seguridad h3{font-size:clamp(1.35rem,2.4vw,1.7rem)}
+  .seguridad ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;margin-top:20px}
+  .seguridad li{position:relative;padding-left:26px;font-size:.96rem}
+  .seguridad li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--coral-text)}
+  .seguridad b{color:var(--ink)}
+  /* Mini demostración visual de una llamada perdida respondida */
+  .movil{background:var(--ink);border-radius:30px;padding:16px;max-width:360px;margin-inline:auto;box-shadow:0 40px 80px -40px rgba(20,19,58,.7)}
+  .movil-cab{display:flex;align-items:center;gap:10px;padding:8px 8px 14px;border-bottom:1px solid var(--line);color:var(--cream);font-size:.85rem}
+  .movil-cab .av{width:34px;height:34px;border-radius:50%;background:var(--indigo);display:flex;align-items:center;justify-content:center;color:var(--coral)}
+  .movil-cab small{display:block;color:var(--muted);font-size:.72rem}
+  .chat{display:flex;flex-direction:column;gap:10px;padding:16px 4px 6px}
+  .evento{align-self:center;font-size:.72rem;color:var(--muted);background:var(--char);border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:6px}
+  .evento svg{color:var(--coral)}
+  .msg{max-width:86%;font-size:.86rem;line-height:1.45;padding:10px 13px;border-radius:14px;background:var(--char-2);color:var(--cream)}
+  .msg.suyo{align-self:flex-end;background:var(--cream);color:var(--ink);border-bottom-right-radius:4px}
+  .msg.clinica{border-bottom-left-radius:4px}
+  .nota-demo{text-align:center;font-size:.78rem;color:var(--text-light);margin-top:14px}
+
+  /* ── Resultados ── */
+  .resultados{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:46px}
+  .res{border-top:1px solid var(--line);padding-top:24px}
+  .res .n{font-family:var(--serif);font-style:italic;color:var(--coral);font-size:1.1rem}
+  .res h3{font-size:1.35rem;margin-top:10px}
+  .res p{margin-top:10px;font-size:.96rem}
+
+  /* ── Piloto ── */
+  .piloto{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .tarjeta{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:34px}
+  .tarjeta .etq{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;background:var(--coral);color:var(--ink);border-radius:999px;padding:6px 12px}
+  .tarjeta h3{font-size:1.7rem;margin-top:18px}
+  .tarjeta .lista b{color:var(--cream)}
+  .tarjeta .lista{margin-top:24px}
+
+  /* ── Pasos ── */
+  .pasos{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:46px;counter-reset:p}
+  .paso{position:relative;background:#fff;border:1px solid var(--line-dark);border-radius:var(--radius);padding:28px 24px}
+  .paso .num{font-family:var(--serif);font-size:2.6rem;font-weight:300;line-height:1;color:var(--coral-text)}
+  .paso h3{font-size:1.25rem;margin-top:14px}
+  .paso p{margin-top:10px;font-size:.95rem}
+  .paso.tu{background:var(--ink);border-color:var(--ink)}
+  .paso.tu h3{color:var(--cream)}
+  .paso.tu p{color:var(--cream-2)}
+  .paso.tu .num{color:var(--coral)}
+
+  /* ── Con quién vas a hablar ── */
+  .quien{display:grid;grid-template-columns:.85fr 1.15fr;gap:60px;align-items:center}
+  .foto{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:4/5;background:var(--char-2)}
+  .foto img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+  .foto::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,rgba(20,19,58,.6))}
+  .firma{position:absolute;left:20px;bottom:18px;z-index:1;color:var(--cream);font-family:var(--serif);font-size:1.2rem}
+  .firma small{display:block;font-family:var(--sans);font-size:.78rem;color:var(--cream-2)}
+  .quien p{margin-top:16px;font-size:1.05rem}
+  .valores{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
+  .valores li{border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:.93rem}
+  .valores b{display:block;color:var(--cream);font-weight:700;margin-bottom:3px}
+
+  /* ── Qué pasa al pulsar ── */
+  .clic{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px;list-style:none}
+  .clic li{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .clic .ico{color:var(--coral)}
+  .clic b{display:block;color:var(--cream);font-size:1.08rem;margin-top:14px}
+  .clic span{display:block;margin-top:6px;font-size:.95rem}
+  .no-sirve li{background:var(--char)}
+
+  /* ── Preguntas ── */
+  .faq{margin-top:40px;border-top:1px solid var(--line-dark)}
+  .faq details{border-bottom:1px solid var(--line-dark)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:22px 2px;font-weight:600;font-size:1.06rem;color:var(--ink)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";margin-left:auto;font-family:var(--serif);font-size:1.7rem;line-height:1;color:var(--coral-text);transition:transform .25s var(--ease)}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq details p{padding:0 2px 22px;max-width:640px}
+
+  /* ── Cierre ── */
+  .cierre{text-align:center;padding:110px 0;position:relative;overflow:hidden}
+  .cierre::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(closest-side at 50% 50%,rgba(242,107,91,.15),transparent 75%)}
+  .cierre h2{font-size:clamp(2.1rem,5vw,3.8rem);font-weight:300;max-width:18ch;margin-inline:auto}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 110px;font-size:.85rem;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  footer a{color:var(--muted)}
+  footer a:hover{color:var(--cream)}
+  footer nav{display:flex;gap:18px;flex-wrap:wrap}
+
+  /* ── Barra fija de reserva (solo cuando la portada queda atrás) ── */
+  .barra{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(20,19,58,.95);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .35s var(--ease)}
+  .barra.ver{transform:none}
+  .barra .txt{font-size:.88rem;color:var(--cream-2);line-height:1.3}
+  .barra .txt b{display:block;color:var(--cream)}
+
+  /* ── Aviso de cookies (el píxel de Meta solo se carga si se aceptan) ── */
+  .cookies{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;max-width:580px;margin-inline:auto;display:flex;align-items:center;gap:18px;padding:18px 20px;background:var(--char-2);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 24px 60px -20px rgba(0,0,0,.7);font-size:.88rem;line-height:1.45;color:var(--cream-2)}
+  .cookies[hidden]{display:none}
+  .cookies a{color:var(--coral-2)}
+  .cookies-botones{display:flex;gap:10px;flex:0 0 auto}
+  .cookies .btn{width:auto;min-width:112px;min-height:44px;padding:10px 20px;font-size:.74rem}
+  .cookies .cookies-no{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--muted)}
+  .cookies .cookies-no:hover,.cookies .cookies-no:focus-visible{color:var(--ink)}
+  footer .enlace{background:none;border:0;padding:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
+  footer .enlace:hover{color:var(--cream)}
+  @media (max-width:600px){
+    .cookies{flex-direction:column;align-items:stretch;gap:14px;left:12px;right:12px;padding:16px}
+    .cookies .btn{flex:1;min-width:0}
+  }
+
+  /* ── Botón bajo el vídeo: una sola llamada a la acción, reservar la consultoría ── */
+  .acciones{display:flex;justify-content:center;margin:14px auto 0;max-width:760px}
+  .acciones .btn{min-height:64px;gap:28px;font-size:.9rem;letter-spacing:.04em;padding:12px 28px;justify-content:space-between;box-shadow:0 14px 34px -12px rgba(242,107,91,.6),0 0 0 5px rgba(242,107,91,.14)}
+  .acciones .btn .txt-btn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left;white-space:nowrap}
+  .acciones .btn small{display:block;font-size:.74rem;font-weight:600;letter-spacing:.01em;text-transform:none;opacity:.8;margin-top:4px}
+
+  /* ── Calendario en la misma página ── */
+  .agenda{max-width:760px;margin:22px auto 0;text-align:left;background:var(--char);border:1px solid var(--line);border-radius:var(--radius);padding:28px 30px;scroll-margin-top:20px}
+  .agenda .etiqueta{font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coral-2)}
+  .agenda h2{font-size:clamp(1.35rem,2.6vw,1.75rem);margin-top:8px}
+  .agenda .intro{margin-top:6px;color:var(--muted);font-size:.95rem}
+  .calendario .cal-caja{margin-top:18px}
+  /* Formulario previo al calendario */
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;margin-top:20px}
+  .campos label{display:flex;flex-direction:column;gap:7px;font-size:.9rem;font-weight:600;color:var(--cream)}
+  .campos .ancho{grid-column:1/-1}
+  .campos input{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--ink);color:var(--cream);font:inherit;font-weight:400;font-size:1rem}
+  .campos input::placeholder{color:var(--muted);opacity:.8}
+  .campos input:focus-visible{outline:2px solid var(--coral-2);outline-offset:2px;border-color:transparent}
+  .campos input[aria-invalid="true"]{border-color:var(--coral)}
+  .con-unidad{position:relative;display:block}
+  .con-unidad input{padding-right:40px}
+  .con-unidad span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600}
+  .datos .btn{margin-top:22px}
+  .datos .error{margin-top:14px;color:var(--coral-2);font-weight:600;font-size:.92rem}
+  .volver{background:none;border:0;padding:0;margin-left:6px;font:inherit;color:var(--coral-2);text-decoration:underline;cursor:pointer}
+  #cal-titulo:focus{outline:none}
+  @media (max-width:600px){.campos{grid-template-columns:1fr}}
+  /* La altura inicial es orientativa: al cargar, Calendly ajusta la caja a su contenido (sin barra de scroll interna) */
+  .cal-caja{position:relative;min-width:0;height:720px;border-radius:12px;overflow:hidden;background:var(--cream);transition:height .25s var(--ease)}
+  .cal-caja iframe{width:100%;height:100%;border:0;display:block}
+  .cal-alt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--coral-text);font-weight:700}
+  @media (max-width:600px){.agenda{padding:22px 14px}.cal-caja{height:700px}}
+
+  /* ── Aparición suave al hacer scroll ── */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .btn,.btn::before,.barra{transition:none}
+  }
+
+  /* ── Móvil ── */
+  @media (max-width:900px){
+    section{padding:70px 0}
+    .dolores,.solucion,.piloto,.quien{grid-template-columns:1fr;gap:36px}
+    .resultados,.pasos{grid-template-columns:1fr 1fr}
+    .clic{grid-template-columns:1fr}
+    .foto{max-width:420px;width:100%;margin-inline:auto}
+  }
+  @media (max-width:600px){
+    .hero{padding:20px 0 44px}
+    .nicho{font-size:.7rem;padding:6px 12px}
+    .vsl-titulo{font-size:.85rem}
+    .resultados,.pasos,.valores{grid-template-columns:1fr}
+    .btn{width:100%;padding:17px 22px;font-size:.84rem}
+    .acciones .btn{font-size:.84rem;gap:14px}
+    .acciones .btn .txt-btn{white-space:normal}
+    .barra .btn{width:auto;flex:0 0 auto;min-height:46px;padding:12px 18px;font-size:.74rem}
+    .barra .txt{font-size:.8rem}
+    .dolor,.tarjeta{padding:26px 22px}
+    .play{width:48px;height:48px;box-shadow:0 0 0 7px rgba(242,107,91,.2)}
+    .play svg{width:18px;height:20px;margin-left:3px}
+    .vsl-poster .sonido{gap:10px}
+    .vsl-poster .sonido-txt{font-size:.78rem}
+    .vsl-poster .sonido-txt small{font-size:.72rem}
+    .vsl{border-radius:14px}
+    .cierre{padding:80px 0}
+  }
+</style>
+<!-- Vercel Web Analytics: cuenta visitas sin cookies, no depende del aviso -->
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<main id="inicio">
+
+  <!-- ═════ 1 · PORTADA: nicho → titular → subtítulo → VSL → botón ═════ -->
+  <div class="hero">
+    <div class="hero-ancho">
+      <span class="nicho">Para clínicas con huecos en su agenda</span>
+      <h1><strong>Tus próximos pacientes</strong> <em>ya están en tu base de datos.</em></h1>
+      <p class="sub">Mi asistente de IA les escribe por WhatsApp como lo haría tu recepción: con tu nombre, tu tono y huecos reales de tu agenda. <b>Mínimo 10 pacientes de vuelta en 30 días o sigo gratis hasta conseguirlo.</b></p>
+
+      <!-- 2 · VÍDEO DE PRESENTACIÓN (VSL), justo después del titular y antes del botón -->
+      <div class="vsl-zona">
+        <p class="vsl-titulo"><b>Mira el vídeo</b> y entiende en pocos minutos cómo funciona</p>
+
+        <!--
+          ▼▼▼ [MARCADOR VÍDEO VSL] ▼▼▼  VSL v4 de recuperar pacientes (12-dic-2026, zums sincronizados, sin música)
+          data-video: el vídeo completo con sonido. data-avance: los primeros 30 s, sin audio,
+          que se reproducen en bucle al entrar. Proyecto en mi-proyecto/VSL/VSL actual/montaje/.
+          Los archivos cambian de nombre en cada VSL nuevo: /video se cachea 7 días.
+        -->
+        <div class="vsl" id="vsl" data-video="video/vsl-v4.mp4" data-avance="video/vsl-v4-avance.mp4">
+          <button class="vsl-poster" id="vsl-poster" type="button" aria-label="Ver con sonido el vídeo de presentación. Dura 4 minutos y 10 segundos.">
+            <img src="img/vsl-v4-miniatura-900.webp" srcset="img/vsl-v4-miniatura-560.webp 560w, img/vsl-v4-miniatura-900.webp 900w" sizes="(max-width: 800px) calc(100vw - 32px), 760px" alt="" width="900" height="506" fetchpriority="high">
+            <video class="vsl-avance" id="vsl-avance" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+            <span class="capa">
+              <span class="sonido">
+                <span class="play"><svg width="26" height="28" viewBox="0 0 24 26" fill="#14133A" aria-hidden="true"><path d="M2 1.5v23l20-11.5z"/></svg></span>
+                <span class="sonido-txt">Toca para verlo con sonido<small>4:10</small></span>
+              </span>
+            </span>
+          </button>
+          <span class="vsl-aviso" id="vsl-aviso" role="status">El vídeo estará disponible muy pronto</span>
+        </div>
+        <!-- ▲▲▲ FIN MARCADOR VÍDEO VSL ▲▲▲ -->
+
+
+        <!-- Una sola llamada a la acción: reservar la consultoría -->
+        <div class="acciones">
+          <a class="btn js-cta" href="#agenda">
+            <span class="txt-btn">Quiero saber cuántas sesiones tengo paradas<small>Llamada de 20 minutos. Te lo calculo con tus números.</small></span>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg></a>
+        </div>
+      </div>
+
+      <ul class="chips">
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5l1-3a5.5 5.5 0 1 1 2 2z"/></svg>Por WhatsApp, con el nombre de tu clínica</li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Piloto de 30 días</li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>Pagas solo por los pacientes que vienen</li>
+      </ul>
+
+      <!-- Calendario directamente, sin salir de la página (lo que se explica al final del vídeo) -->
+      <div class="agenda" id="agenda">
+        <!-- Paso 1: cinco datos de la clínica. Las respuestas no se guardan en esta web:
+             se pasan a Calendly (a1…a5) para que lleguen con la reserva. -->
+        <form class="datos" id="datos" novalidate>
+          <span class="etiqueta">Paso 1 de 2 · Reserva tu llamada de 20 minutos</span>
+          <h2>Cuéntame cómo es tu clínica <em>y te lo calculo</em></h2>
+          <p class="intro">Cinco datos aproximados. Con ellos preparo la llamada con tus números.</p>
+          <div class="campos">
+            <label>¿Cuántos profesionales sois?
+              <input name="fisios" type="number" inputmode="numeric" min="1" max="200" required placeholder="Ej.: 3"></label>
+            <label>¿Cuántos pacientes tienes en tu programa?
+              <input name="pacientes" type="number" inputmode="numeric" min="0" max="1000000" required placeholder="Ej.: 1500"></label>
+            <label>¿Qué porcentaje es privado (no mutuas)?
+              <span class="con-unidad"><input name="privado" type="number" inputmode="numeric" min="0" max="100" required placeholder="Ej.: 70"><span>%</span></span></label>
+            <label>¿Cuántos huecos libres tienes a la semana?
+              <input name="huecos" type="number" inputmode="numeric" min="0" max="1000" required placeholder="Ej.: 12"></label>
+            <label class="ancho">¿Qué programa de citas usas?
+              <input name="programa" type="text" maxlength="80" required list="programas" placeholder="Ej.: Clinic Cloud, Nubimed, Excel, agenda en papel…" autocomplete="off"></label>
+            <datalist id="programas"><option value="Clinic Cloud"><option value="Nubimed"><option value="Doctoralia"><option value="Excel / Google Sheets"><option value="Agenda en papel"></datalist>
+          </div>
+          <p class="error" id="datos-error" role="alert" hidden>Rellena los cinco datos para continuar (vale con una cifra aproximada).</p>
+          <button class="btn" type="submit">Elegir día y hora
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg></button>
+        </form>
+
+        <!-- Paso 2: el calendario, que aparece al enviar el formulario -->
+        <div class="calendario" id="paso-calendario" hidden>
+          <span class="etiqueta">Paso 2 de 2</span>
+          <h2 tabindex="-1" id="cal-titulo">Elige el día y la hora <em>que mejor te vengan</em></h2>
+          <p class="intro">Sin salir de esta página. Es gratis. <button type="button" class="volver" id="datos-volver">Cambiar mis datos</button></p>
+          <div class="cal-caja" id="calendly">
+            <a class="cal-alt" href="https://calendly.com/teresagarciadonas/consultoria-gratuita-adeliax" target="_blank" rel="noopener">Abrir el calendario</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════ 3 · EL DOLOR (mismo mensaje que los anuncios) ═════ -->
+  <section class="alt" id="problema">
+    <div class="wrap">
+      <div class="centro reveal">
+        <span class="eyebrow">Lo que pasa cada día en tu clínica</span>
+        <h2 class="titulo">Los pacientes no se van porque tú lo hagas mal. <em>Se van porque nadie les vuelve a escribir.</em></h2>
+      </div>
+
+      <div class="dolores solo">
+        <article class="dolor reveal">
+          <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 8l5 5M22 8l-5 5"/></svg></span>
+          <h3>Tus pacientes abandonan por falta de seguimiento</h3>
+          <p>Un paciente empieza el tratamiento con ganas. Mejora un poco, se le complica la semana y deja de venir.</p>
+          <p>No es que esté descontento: es que nadie le escribió para preguntarle cómo iba ni para recordarle su próxima sesión.</p>
+          <p class="seco">El tratamiento se queda a medias, y el paciente también.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 4 · LA SOLUCIÓN ═════ -->
+  <section class="claro" id="solucion">
+    <div class="wrap solucion">
+      <div class="reveal">
+        <span class="eyebrow">La solución</span>
+        <h2 class="titulo">Tus antiguos pacientes vuelven <em>sin que tu equipo coja el teléfono</em></h2>
+        <p class="entradilla">Pongo en marcha un sistema que localiza a los pacientes que dejaron de venir y les escribe por WhatsApp en nombre de tu clínica, con huecos reales de tu agenda. Así funciona:</p>
+        <ol class="lista pasos-sistema">
+          <li><span class="tic">1</span><div><b>Localizo a los pacientes que no han vuelto.</b> En tu programa de citas, los que vinieron y no tienen ninguna cita prevista.</div></li>
+          <li><span class="tic">2</span><div><b>Preparamos juntos los mensajes.</b> Con el nombre y el tono de tu clínica. Tú los apruebas antes de que se envíe nada.</div></li>
+          <li><span class="tic">3</span><div><b>El asistente les escribe por WhatsApp</b> y les ofrece huecos reales de tu agenda, como lo haría tu recepción.</div></li>
+          <li><span class="tic">4</span><div><b>El paciente elige hueco y queda citado.</b> Si pregunta algo que no le toca responder al asistente, lo pasa a tu equipo.</div></li>
+          <li><span class="tic">5</span><div><b>Cuentas cuántos han vuelto.</b> Te enseño cada paciente que ha acudido a su cita gracias al sistema.</div></li>
+        </ol>
+      </div>
+
+      <!-- Ilustración de ejemplo (no es una conversación real). A propósito no menciona ninguna lesión ni dato de salud -->
+      <div class="reveal" aria-label="Ejemplo de mensaje de WhatsApp a un paciente que no ha vuelto">
+        <div class="movil">
+          <div class="movil-cab">
+            <span class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-11a7 7 0 0 1 14 0c0 6.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <div>Tu clínica<small>Asistente de la clínica · WhatsApp</small></div>
+          </div>
+          <div class="chat">
+            <span class="evento"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hace 4 meses de su última visita</span>
+            <div class="msg clinica">¡Hola, Marta! Te escribimos de Tu Clínica. Hace tiempo que no te vemos y queríamos saber qué tal estás 😊 Esta semana nos quedan huecos el martes a las 18:00 y el jueves a las 10:30. ¿Te reservamos alguno?</div>
+            <div class="msg suyo">¡Hola! Justo me lo estaba pensando. El jueves me viene genial.</div>
+            <div class="msg clinica">¡Perfecto! Te dejamos apuntada el jueves a las 10:30. El día antes te mandamos un recordatorio. ¡Hasta el jueves!</div>
+          </div>
+        </div>
+        <p class="nota-demo">Ejemplo ilustrativo. Los mensajes se adaptan a tu clínica.</p>
+      </div>
+
+      <!-- Criterios de seguridad del asistente: es un tema delicado y conviene dejarlo claro -->
+      <div class="seguridad reveal">
+        <h3>Lo que el asistente <em>nunca hace</em></h3>
+        <ul>
+          <li><b>No habla de lesiones, diagnósticos ni tratamientos.</b> Solo ofrece huecos y resuelve dudas de agenda.</li>
+          <li><b>No se hace pasar por una persona.</b> Si le preguntan, dice que es el asistente de la clínica.</li>
+          <li><b>No insiste.</b> Si un paciente no quiere más mensajes, no se le vuelve a escribir.</li>
+          <li><b>No envía nada que tú no hayas aprobado</b> ni escribe a quien no sea paciente de tu clínica.</li>
+          <li><b>No decide sobre temas clínicos.</b> Cualquier consulta de salud pasa a tu equipo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 5 · QUÉ PUEDE CONSEGUIR TU CLÍNICA ═════ -->
+  <section id="resultados">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow">Lo que cambia para ti</span>
+        <h2 class="titulo">Lo que puede conseguir tu clínica</h2>
+      </div>
+      <div class="resultados">
+        <div class="res reveal"><span class="n">01</span><h3>Menos huecos vacíos</h3><p>Los huecos libres de la semana se ofrecen a pacientes que ya te conocen.</p></div>
+        <div class="res reveal"><span class="n">02</span><h3>Pacientes que vuelven</h3><p>Quien dejó de venir recibe un mensaje de tu clínica y un día concreto para volver.</p></div>
+        <div class="res reveal"><span class="n">03</span><h3>Tu equipo, centrado en tratar</h3><p>Nadie tiene que pasarse la tarde llamando a pacientes antiguos.</p></div>
+        <div class="res reveal"><span class="n">04</span><h3>Sin riesgo</h3><p>Pagas solo por los pacientes que vienen. Si no llegamos a 10, sigo gratis.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 6 · EL PILOTO: EL PRIMER PASO ═════ -->
+  <section class="alt" id="piloto">
+    <div class="wrap piloto">
+      <div class="reveal">
+        <span class="eyebrow">El primer paso</span>
+        <h2 class="titulo">Piloto de 30 días: <em>mínimo 10 pacientes de vuelta, pagas solo por los que vienen</em></h2>
+        <p class="entradilla">No te pido que confíes a ciegas. Lo probamos 30 días en tu clínica. Si no vuelven al menos 10 pacientes, sigo trabajando gratis hasta conseguirlo.</p>
+      </div>
+      <div class="tarjeta reveal">
+        <span class="etq">Piloto · 30 días</span>
+        <h3>Recuperación de pacientes por WhatsApp</h3>
+        <ul class="lista">
+          <li><span class="tic"><svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Mínimo 10 pacientes de vuelta en 30 días.</b> Si no, sigo gratis hasta conseguirlo.</div></li>
+          <li><span class="tic"><svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Pagas solo por los que vienen.</b> Un paciente que reserva y no acude no cuenta.</div></li>
+          <li><span class="tic"><svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Con tu nombre y tu tono:</b> los mensajes los apruebas tú antes de enviarlos.</div></li>
+          <li><span class="tic"><svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Me ocupo yo de ponerlo en marcha.</b> Tú sigues con tus pacientes.</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 6 bis · A QUIÉN NO LE SIRVE ═════ -->
+  <section id="no-sirve">
+    <div class="wrap">
+      <div class="centro reveal">
+        <span class="eyebrow">Para ser claros</span>
+        <h2 class="titulo">A quién <em>no le sirve</em></h2>
+        <p class="entradilla">Prefiero decírtelo ahora que hacerte perder el tiempo. Esto no es para tu clínica si:</p>
+      </div>
+      <ul class="clic no-sirve">
+        <li class="reveal">
+          <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h8M8 18h8"/></svg></span>
+          <b>Tienes la agenda llena</b>
+          <span>Si no te quedan huecos libres, no hay dónde citar a los pacientes que vuelven.</span>
+        </li>
+        <li class="reveal">
+          <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11h5"/></svg></span>
+          <b>Tienes menos de 500 pacientes</b>
+          <span>Con una base de datos más pequeña, no hay suficientes pacientes a los que escribir.</span>
+        </li>
+        <li class="reveal">
+          <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
+          <b>Casi todo son mutuas</b>
+          <span>Si tus pacientes vienen casi todos por mutua, el sistema no te va a compensar.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═════ 7 · CÓMO PONERLO EN MARCHA ═════ -->
+  <section class="claro" id="pasos">
+    <div class="wrap">
+      <div class="centro reveal">
+        <span class="eyebrow">Cómo se pone en marcha</span>
+        <h2 class="titulo">Tú solo tienes que dar <em>el primer paso</em></h2>
+        <p class="entradilla">Lo único que te toca hacer es reservar la llamada. Del resto me encargo yo.</p>
+      </div>
+      <ol class="pasos">
+        <li class="paso tu reveal"><span class="num">1</span><h3>Reservas la llamada</h3><p>Respondes cinco preguntas sobre tu clínica y eliges día y hora en mi calendario. Es gratis.</p></li>
+        <li class="paso reveal"><span class="num">2</span><h3>Te calculo tus números</h3><p>En 20 minutos vemos cuántas sesiones tienes paradas en tu base de datos.</p></li>
+        <li class="paso reveal"><span class="num">3</span><h3>Empieza el piloto</h3><p>Si encaja, preparamos los mensajes juntos y el asistente empieza a escribir a tus pacientes.</p></li>
+        <li class="paso reveal"><span class="num">4</span><h3>Pagas por los que vuelven</h3><p>En 30 días, mínimo 10 pacientes de vuelta. Si no, sigo gratis hasta conseguirlo.</p></li>
+      </ol>
+      <div class="cta reveal">
+        <a class="btn js-cta" href="#agenda">Quiero saber cuántas sesiones tengo paradas
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 8 · CON QUIÉN VAS A HABLAR ═════ -->
+  <section id="quien">
+    <div class="wrap quien">
+      <!--
+        ▼▼▼ [MARCADOR FOTO] ▼▼▼
+        Tu foto está en img/teresa-sentada-840.webp y img/teresa-sentada-480.webp (versiones ligeras de teresa-sentada.jpg).
+        Para cambiarla, sustituye esos archivos o cambia las rutas de src y srcset de abajo.
+      -->
+      <figure class="foto reveal">
+        <img src="img/teresa-sentada-840.webp" srcset="img/teresa-sentada-480.webp 480w, img/teresa-sentada-840.webp 840w" sizes="(max-width: 900px) min(420px, 100vw - 32px), 450px" alt="Teresa García-Donas, fundadora de Adeliax" width="840" height="1129" loading="lazy" decoding="async">
+        <figcaption class="firma">Teresa García-Donas<small>Fundadora de Adeliax</small></figcaption>
+      </figure>
+      <!-- ▲▲▲ FIN MARCADOR FOTO ▲▲▲ -->
+
+      <div class="reveal">
+        <span class="eyebrow">Con quién vas a hablar</span>
+        <h2 class="titulo">Hola, soy <em>Teresa</em></h2>
+        <p>Vengo de una familia de sanitarios: médicos, farmacéuticos y químicos, como yo. Mi abuelo fue médico rural y atendía a sus pacientes de día, de noche o en festivo. De él aprendí lo mucho que importa que un paciente se sienta atendido.</p>
+        <p>He pasado muchos años en investigación y dirigiendo proyectos. Allí vi cuánto tiempo se va en tareas repetitivas. Por eso creé Adeliax: para que en tu clínica tengáis más tiempo para lo que de verdad importa, que es tratar a vuestros pacientes.</p>
+        <ul class="valores">
+          <li><b>+ de 15 años</b>gestionando proyectos exigentes y de innovación.</li>
+          <li><b>Trato directo</b>Hablas siempre conmigo, no con un call center.</li>
+          <li><b>Método</b>Analizo antes de proponer y mido lo que implanto.</li>
+          <li><b>Rigor y confidencialidad</b>Estoy acostumbrada a trabajar con información sensible.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 9 · QUÉ OCURRE AL PULSAR EL BOTÓN ═════ -->
+  <section class="alt" id="reserva">
+    <div class="wrap">
+      <div class="centro reveal">
+        <span class="eyebrow">Sin sorpresas</span>
+        <h2 class="titulo">¿Qué pasa cuando pulsas <em>el botón</em>?</h2>
+      </div>
+      <ol class="clic">
+        <li class="reveal">
+          <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+          <b>1. Me das cinco datos</b>
+          <span>Número de profesionales, pacientes, porcentaje privado, huecos libres y programa de citas. Vale con cifras aproximadas.</span>
+        </li>
+        <li class="reveal">
+          <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <b>2. Eliges día y hora</b>
+          <span>En el calendario de esta misma página, y dejas tus datos de contacto para confirmarte la llamada.</span>
+        </li>
+        <li class="reveal">
+          <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          <b>3. Te lo calculo con tus números</b>
+          <span>En 20 minutos vemos cuántas sesiones tienes paradas y si el piloto encaja. La llamada es gratuita.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═════ 10 · DUDAS FRECUENTES ═════ -->
+  <section class="claro" id="dudas">
+    <div class="narrow">
+      <div class="reveal">
+        <span class="eyebrow">Antes de reservar</span>
+        <h2 class="titulo">Dudas frecuentes</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>¿Se van a molestar mis pacientes?</summary>
+          <p>No debería. Les escribe tu clínica, que ya conocen, con un mensaje corto y cordial, como el que les mandaría tu recepción. No hay cadenas de mensajes ni insistencia: si alguien no quiere que le escribamos, basta con que lo diga y no recibe más. Y tú apruebas los textos antes de que se envíe nada.</p>
+        </details>
+        <details>
+          <summary>¿Es legal escribirles?</summary>
+          <p>Sí, si se hace bien, y así lo planteo. Solo se escribe a personas que ya son pacientes de tu clínica y que os dieron su teléfono. Los mensajes no incluyen ningún dato de salud, se identifican con el nombre de tu clínica y siempre permiten dejar de recibirlos. Tu clínica sigue siendo la responsable de los datos y yo los trato por encargo vuestro, con el contrato correspondiente. Antes de empezar revisamos juntos tu cláusula de protección de datos.</p>
+        </details>
+        <details>
+          <summary>¿Funciona con mi programa?</summary>
+          <p>Casi seguro. Me basta con poder sacar la lista de pacientes y saber qué huecos tienes libres. Por eso te pregunto qué programa usas antes de la llamada: así llego con la respuesta. No tienes que aprender a usar nada nuevo.</p>
+        </details>
+        <details>
+          <summary>¿Qué cuenta como paciente recuperado?</summary>
+          <p>Un paciente que no tenía ninguna cita prevista, recibe el mensaje del asistente y acude a una sesión en tu clínica. Si reserva pero no viene, no cuenta. Si ya tenía cita, tampoco. Lo comprobamos juntos con tu agenda, y solo pagas por esos pacientes.</p>
+        </details>
+        <details>
+          <summary>¿La llamada tiene algún coste?</summary>
+          <p>No. Es gratuita. En 20 minutos te calculo cuántas sesiones tienes paradas y vemos si el piloto encaja contigo.</p>
+        </details>
+        <details>
+          <summary>¿Esto sustituye a mi recepción?</summary>
+          <p>No. Ayuda a tu equipo: hace el trabajo de volver a contactar con los pacientes, que casi nunca da tiempo a hacer. Cualquier consulta que no sea de agenda pasa a vosotros.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 11 · CIERRE ═════ -->
+  <section class="cierre">
+    <div class="narrow reveal">
+      <span class="eyebrow">Tu siguiente paso</span>
+      <h2>Llena tus huecos <em>con los pacientes que ya tienes</em></h2>
+      <p class="entradilla" style="margin-inline:auto">Reserva la llamada y te calculo cuántas sesiones tienes paradas en tu base de datos.</p>
+      <div class="cta">
+        <a class="btn js-cta" href="#agenda">Quiero saber cuántas sesiones tengo paradas
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"/></svg></a>
+        <p class="bajo">Llamada de 20 minutos. Te lo calculo con tus números.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="anio">2026</span> Adeliax · Teresa García-Donas · <a href="mailto:hola@adeliax.com">hola@adeliax.com</a></span>
+    <nav>
+      <a href="https://www.adeliax.com/">adeliax.com</a>
+      <a href="https://www.adeliax.com/aviso-legal.html">Aviso legal</a>
+      <a href="https://www.adeliax.com/privacidad.html">Privacidad</a>
+      <a href="https://www.adeliax.com/cookies.html">Cookies</a>
+      <button type="button" class="enlace" id="cookies-config">Configurar cookies</button>
+    </nav>
+  </div>
+</footer>
+
+<!-- Barra fija de reserva (aparece al pasar la portada) -->
+<div class="barra" id="barra" aria-hidden="true">
+  <div class="txt"><b>Llamada de 20 minutos</b>Te calculo cuántas sesiones tienes paradas</div>
+  <a class="btn js-cta" href="#agenda" tabindex="-1">Reservar</a>
+</div>
+
+<!-- Aviso de cookies: el píxel de Meta solo se activa si se aceptan -->
+<div class="cookies" id="aviso-cookies" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Uso cookies de Meta para saber qué anuncios funcionan. Solo se activan si las aceptas. <a href="https://www.adeliax.com/cookies.html" target="_blank" rel="noopener">Más información</a></p>
+  <div class="cookies-botones">
+    <button type="button" class="btn cookies-no" id="cookies-no">Rechazar</button>
+    <button type="button" class="btn" id="cookies-si">Aceptar</button>
+  </div>
+</div>
+
+<script>
+  // Año del pie
+  document.getElementById("anio").textContent = new Date().getFullYear();
+
+  // ── Medición de Meta: píxel (navegador) + API de conversiones (servidor, api/meta.js) ──
+  // Solo se activa si la persona acepta las cookies. Aquí va únicamente el ID del píxel, que es público;
+  // el token secreto vive en las variables de entorno de Vercel y solo lo lee api/meta.js.
+  var meta = (function () {
+    var PIXEL_ID = "1658364129324589";   // el mismo número que en api/meta.js
+    var configurado = /^\d+$/.test(PIXEL_ID);
+    var activo = false, pageViewHecho = false;
+
+    function nuevoId(evento) { return evento + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); }
+    function leeCookie(nombre) {
+      var m = document.cookie.match(new RegExp("(?:^|;\\s*)" + nombre + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+    // Clic en el anuncio: el píxel lo guarda en _fbc; si aún no lo ha hecho, se saca del fbclid de la URL
+    function fbc() {
+      var c = leeCookie("_fbc");
+      if (c) return c;
+      var clic = new URLSearchParams(location.search).get("fbclid");
+      return clic ? "fb.1." + Date.now() + "." + clic : "";
+    }
+    // Copia del evento para la API de conversiones, con el mismo identificador para que Meta no lo cuente dos veces
+    function alServidor(evento, eventId, datos, extra) {
+      var cuerpo = { evento: evento, eventId: eventId, url: location.href, fbp: leeCookie("_fbp"), fbc: fbc(), datos: datos || {} };
+      for (var k in extra) cuerpo[k] = extra[k];
+      try {
+        fetch("/api/meta", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) }).catch(function () {});
+      } catch (e) {}
+    }
+    function track(evento, datos, eventId, extra) {
+      if (!activo) return;
+      eventId = eventId || nuevoId(evento);
+      window.fbq("track", evento, datos || {}, { eventID: eventId });
+      alServidor(evento, eventId, datos, extra);
+    }
+    function activar() {
+      if (activo || !configurado) return;
+      activo = true;
+      if (window.fbq) { window.fbq("consent", "grant"); }
+      else {
+        // Código oficial del píxel de Meta
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        // Sin esto, el píxel cuenta otra visita cada vez que cambia la dirección,
+        // por ejemplo al pulsar «Reservar» (lleva a #agenda dentro de la misma página)
+        window.fbq.disablePushState = true;
+        window.fbq("init", PIXEL_ID);
+      }
+      if (pageViewHecho) return;
+      pageViewHecho = true;
+      var pv = nuevoId("PageView");
+      window.fbq("track", "PageView", {}, { eventID: pv });
+      // La copia al servidor espera a que el píxel cree su cookie _fbp (así Meta une mejor los dos envíos)
+      var enviado = false;
+      function pvServidor() { if (!enviado && activo) { enviado = true; alServidor("PageView", pv); } }
+      var s = document.querySelector('script[src*="fbevents.js"]');
+      if (s) { s.addEventListener("load", function () { setTimeout(pvServidor, 300); }); s.addEventListener("error", pvServidor); }
+      setTimeout(pvServidor, 4000);
+    }
+    // Si se retira el permiso: el píxel deja de enviar y se borran sus cookies
+    function desactivar() {
+      if (window.fbq) window.fbq("consent", "revoke");
+      activo = false;
+      var partes = location.hostname.split(".");
+      ["_fbp", "_fbc"].forEach(function (n) {
+        document.cookie = n + "=; Max-Age=0; path=/";
+        for (var i = 0; i < partes.length - 1; i++) document.cookie = n + "=; Max-Age=0; path=/; domain=." + partes.slice(i).join(".");
+      });
+    }
+    return { configurado: configurado, activar: activar, desactivar: desactivar, track: track };
+  })();
+
+  // Vídeo: al entrar se reproduce en bucle y sin sonido el avance; al pulsar, el vídeo completo con sonido
+  (function () {
+    var vsl = document.getElementById("vsl");
+    var poster = document.getElementById("vsl-poster");
+    var aviso = document.getElementById("vsl-aviso");
+    var avance = document.getElementById("vsl-avance");
+    if (!vsl || !poster) return;   // sin vídeo en la portada
+
+    // El avance empieza a descargarse cuando la página ya ha cargado, para no retrasar la portada.
+    // No se reproduce si la persona pide menos movimiento o tiene activado el ahorro de datos.
+    var menosMovimiento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ahorroDatos = navigator.connection && navigator.connection.saveData;
+    function iniciaAvance() {
+      if (!vsl.dataset.avance || menosMovimiento || ahorroDatos || !avance.isConnected) return;
+      avance.addEventListener("playing", function () { avance.classList.add("ver"); }, { once: true });
+      avance.muted = true;   // sin sonido: es lo que permite a los navegadores reproducirlo solo
+      avance.src = vsl.dataset.avance;
+      var p = avance.play(); if (p && p.catch) p.catch(function () {});   // si el navegador lo bloquea, queda la miniatura
+      // Fuera de pantalla se pausa para no gastar batería
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (e) {
+          if (!avance.isConnected) return;
+          if (e[0].isIntersecting) { var q = avance.play(); if (q && q.catch) q.catch(function () {}); }
+          else avance.pause();
+        }).observe(avance);
+      }
+    }
+    if (document.readyState === "complete") iniciaAvance();
+    else window.addEventListener("load", iniciaAvance, { once: true });
+
+    // Reproductor propio: barra de progreso que se puede arrastrar, tiempo, retroceso de 10 s,
+    // velocidad, silencio, pantalla completa, teclado y pantalla final con el botón de reservar.
+    function reproductor(url) {
+      var ico = {
+        play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+        pausa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="14" y="4.5" width="4.5" height="15" rx="1.2"/></svg>',
+        atras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v4.5H8"/><text x="12" y="15.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg>',
+        sonido: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+        mudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+        grande: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+        peque: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+        otra: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v4.5H8"/></svg>'
+      };
+      var vp = document.createElement("div");
+      vp.className = "vp cargando";
+      vp.tabIndex = 0;
+      vp.setAttribute("role", "region");
+      vp.setAttribute("aria-label", "Vídeo de presentación");
+      vp.innerHTML =
+        '<video playsinline preload="auto"></video>' +
+        '<div class="vp-carga" aria-hidden="true"></div>' +
+        '<div class="vp-flash" aria-hidden="true"></div>' +
+        '<div class="vp-sombra" aria-hidden="true"></div>' +
+        '<div class="vp-barra">' +
+          '<div class="vp-prog" role="slider" tabindex="0" aria-label="Posición del vídeo" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">' +
+            '<div class="vp-pista"><div class="vp-buf"></div><div class="vp-hecho"></div></div><div class="vp-bola"></div><div class="vp-tip">0:00</div></div>' +
+          '<div class="vp-ctrl">' +
+            '<button class="vp-btn vp-play" type="button" aria-label="Pausar">' + ico.pausa + '</button>' +
+            '<button class="vp-btn vp-atras" type="button" aria-label="Retroceder 10 segundos">' + ico.atras + '</button>' +
+            '<div class="vp-tiempo" aria-hidden="true"><b class="vp-ya">0:00</b> <span>/ <span class="vp-total">0:00</span></span></div>' +
+            '<div class="vp-hueco"></div>' +
+            '<button class="vp-vel" type="button" aria-label="Velocidad de reproducción: normal">1×</button>' +
+            '<button class="vp-btn vp-mudo" type="button" aria-label="Silenciar">' + ico.sonido + '</button>' +
+            '<button class="vp-btn vp-pantalla" type="button" aria-label="Pantalla completa">' + ico.grande + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vp-fin">' +
+          '<h3>¿Quieres verlo <em>en tu clínica</em>?</h3>' +
+          '<a class="btn js-cta vp-reserva" href="#agenda"><span class="txt-btn">Elige un hueco para la llamada<small>20 minutos. Te lo calculo con tus números.</small></span>' +
+            '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg></a>' +
+          '<button class="vp-otra" type="button">' + ico.otra + 'Volver a verlo</button>' +
+        '</div>';
+      var v = vp.querySelector("video");
+      var $ = function (c) { return vp.querySelector(c); };
+      var bPlay = $(".vp-play"), bMudo = $(".vp-mudo"), bPant = $(".vp-pantalla"), bVel = $(".vp-vel");
+      var prog = $(".vp-prog"), hecho = $(".vp-hecho"), buf = $(".vp-buf"), bola = $(".vp-bola"), tip = $(".vp-tip");
+      var ya = $(".vp-ya"), total = $(".vp-total"), flash = $(".vp-flash");
+      var VELS = [1, 1.25, 1.5, 1.75, 2];
+      var fmt = function (t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); };
+      var dur = function () { return isFinite(v.duration) ? v.duration : 0; };
+
+      function pinta() {
+        var d = dur(), f = d ? v.currentTime / d : 0;
+        hecho.style.width = (f * 100) + "%";
+        bola.style.left = (f * 100) + "%";
+        ya.textContent = fmt(v.currentTime);
+        prog.setAttribute("aria-valuenow", Math.floor(v.currentTime));
+        prog.setAttribute("aria-valuetext", fmt(v.currentTime) + " de " + fmt(d));
+        if (v.buffered.length && d) buf.style.width = (v.buffered.end(v.buffered.length - 1) / d * 100) + "%";
+      }
+      function estado() {
+        var parado = v.paused || v.ended;
+        bPlay.innerHTML = parado ? ico.play : ico.pausa;
+        bPlay.setAttribute("aria-label", parado ? "Reproducir" : "Pausar");
+        if (parado) muestra(true); else muestra();
+      }
+      function destello(icono) {
+        flash.innerHTML = icono;
+        flash.classList.remove("ver"); void flash.offsetWidth; flash.classList.add("ver");
+      }
+      function alterna() {
+        if (vp.classList.contains("terminado")) return;
+        if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); destello(ico.play); }
+        else { v.pause(); destello(ico.pausa); }
+      }
+      // los controles se ocultan a los 2,5 s sin mover el ratón mientras el vídeo se reproduce
+      var reloj;
+      function muestra(fijo) {
+        vp.classList.remove("oculto");
+        clearTimeout(reloj);
+        if (!fijo) reloj = setTimeout(function () { if (!v.paused && !prog.classList.contains("arrastra")) vp.classList.add("oculto"); }, 2500);
+      }
+      function salta(t) { v.currentTime = Math.min(Math.max(0, t), Math.max(0, dur() - 0.1)); pinta(); }
+
+      v.addEventListener("loadedmetadata", function () { total.textContent = fmt(dur()); prog.setAttribute("aria-valuemax", Math.floor(dur())); pinta(); });
+      v.addEventListener("timeupdate", pinta);
+      v.addEventListener("progress", pinta);
+      v.addEventListener("play", estado);
+      v.addEventListener("pause", estado);
+      v.addEventListener("waiting", function () { vp.classList.add("cargando"); });
+      v.addEventListener("playing", function () { vp.classList.remove("cargando"); });
+      v.addEventListener("canplay", function () { vp.classList.remove("cargando"); });
+      v.addEventListener("ended", function () { vp.classList.add("terminado"); estado(); });
+      v.addEventListener("click", alterna);
+      v.addEventListener("dblclick", function () { pantalla(); });
+
+      bPlay.addEventListener("click", alterna);
+      $(".vp-atras").addEventListener("click", function () { salta(v.currentTime - 10); muestra(); });
+      bVel.addEventListener("click", function () {
+        var i = (VELS.indexOf(v.playbackRate) + 1) % VELS.length;
+        v.playbackRate = VELS[i];
+        bVel.textContent = String(VELS[i]).replace(".", ",") + "×";
+        bVel.classList.toggle("activa", VELS[i] !== 1);
+        bVel.setAttribute("aria-label", "Velocidad de reproducción: " + (VELS[i] === 1 ? "normal" : bVel.textContent));
+      });
+      bMudo.addEventListener("click", function () {
+        v.muted = !v.muted;
+        bMudo.innerHTML = v.muted ? ico.mudo : ico.sonido;
+        bMudo.setAttribute("aria-label", v.muted ? "Activar sonido" : "Silenciar");
+      });
+      function pantalla() {
+        var en = document.fullscreenElement || document.webkitFullscreenElement;
+        if (en) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        if (vp.requestFullscreen) vp.requestFullscreen().catch(function () {});
+        else if (vp.webkitRequestFullscreen) vp.webkitRequestFullscreen();
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();   // iPhone: pantalla completa nativa
+      }
+      bPant.addEventListener("click", pantalla);
+      ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) {
+        document.addEventListener(ev, function () {
+          var en = (document.fullscreenElement || document.webkitFullscreenElement) === vp;
+          bPant.innerHTML = en ? ico.peque : ico.grande;
+          bPant.setAttribute("aria-label", en ? "Salir de pantalla completa" : "Pantalla completa");
+        });
+      });
+
+      // barra de progreso: clic o arrastre (ratón y dedo), con el minuto exacto al pasar por encima
+      function aTiempo(e) { var r = prog.getBoundingClientRect(); var f = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1); return { f: f, t: f * dur() }; }
+      prog.addEventListener("pointermove", function (e) {
+        var x = aTiempo(e); tip.style.left = (x.f * 100) + "%"; tip.textContent = fmt(x.t);
+        if (prog.classList.contains("arrastra")) salta(x.t);
+      });
+      prog.addEventListener("pointerdown", function (e) {
+        prog.classList.add("arrastra"); prog.setPointerCapture(e.pointerId);
+        var x = aTiempo(e); tip.style.left = (x.f * 100) + "%"; tip.textContent = fmt(x.t); salta(x.t); muestra(true);
+      });
+      ["pointerup", "pointercancel"].forEach(function (ev) {
+        prog.addEventListener(ev, function () { prog.classList.remove("arrastra"); muestra(v.paused); });
+      });
+
+      // teclado: espacio/K reproduce o pausa, flechas ±5 s, M silencio, F pantalla completa
+      vp.addEventListener("keydown", function (e) {
+        if (e.target.closest(".vp-fin")) return;
+        var k = e.key.toLowerCase();
+        if (k === " " || k === "k") { if (e.target.tagName === "BUTTON" && k === " ") return; e.preventDefault(); alterna(); }
+        else if (k === "arrowright") { e.preventDefault(); salta(v.currentTime + 5); }
+        else if (k === "arrowleft") { e.preventDefault(); salta(v.currentTime - 5); }
+        else if (k === "m") bMudo.click();
+        else if (k === "f") pantalla();
+        else return;
+        muestra();
+      });
+      vp.addEventListener("pointermove", function () { muestra(v.paused); });
+      vp.addEventListener("focusin", function () { muestra(v.paused); });
+
+      // pantalla final: reservar (baja al calendario) o volver a verlo
+      $(".vp-otra").addEventListener("click", function () {
+        vp.classList.remove("terminado"); v.currentTime = 0;
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      });
+      $(".vp-reserva").addEventListener("click", function () {
+        var en = document.fullscreenElement || document.webkitFullscreenElement;
+        if (en) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      });
+
+      v.src = url;
+      vsl.replaceChild(vp, poster);
+      vp.focus({ preventScroll: true });
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { estado(); vp.classList.remove("cargando"); });   // si el navegador lo bloquea, queda en pausa con el botón visible
+      estado();
+    }
+
+    poster.addEventListener("click", function () {
+      var url = (vsl.dataset.video || "").trim();
+      if (!url) { aviso.classList.add("ver"); setTimeout(function () { aviso.classList.remove("ver"); }, 3000); return; }
+      meta.track("ViewContent", { content_name: "VSL fisioterapia" });
+      if (/\.mp4(\?|$)/i.test(url)) {
+        if (avance) { avance.pause(); avance.removeAttribute("src"); }
+        reproductor(url);
+        return;
+      }
+      var iframe = document.createElement("iframe");
+      iframe.src = url + (url.indexOf("?") > -1 ? "&" : "?") + "autoplay=1";
+      iframe.title = "Vídeo de presentación";
+      iframe.allow = "autoplay; fullscreen; picture-in-picture";
+      iframe.allowFullscreen = true;
+      vsl.replaceChild(iframe, poster);
+    });
+  })();
+
+  // Calendario de Calendly en la misma página: se carga con el primer gesto de la persona (scroll, toque, ratón o teclado).
+  // Calendly pesa más de 3 MB; si se cargara al abrir la página, frenaría la portada y el vídeo.
+  (function () {
+    var caja = document.getElementById("calendly");
+    // hide_event_type_details: quita el bloque de descripción (ya está en la cabecera) para que el calendario se vea de una vez
+    var url = "https://calendly.com/teresagarciadonas/consultoria-gratuita-adeliax?hide_gdpr_banner=1&hide_event_type_details=1&hide_landing_page_details=1&primary_color=f26b5b";
+    // El script se descarga con el primer gesto, pero el calendario solo se muestra tras el formulario (paso 1).
+    // Las respuestas van a Calendly como a1…a5: en Calendly, el evento debe tener 5 preguntas en este mismo orden.
+    var form = document.getElementById("datos");
+    var paso2 = document.getElementById("paso-calendario");
+    var errorDatos = document.getElementById("datos-error");
+    var alt = caja.querySelector(".cal-alt");
+    var CAMPOS = ["fisios", "pacientes", "privado", "huecos", "programa"];
+    var hecho = false, listo = false, urlFinal = "";
+    function pinta() {
+      if (!listo || !urlFinal) return;
+      caja.innerHTML = "";
+      window.Calendly.initInlineWidget({ url: urlFinal, parentElement: caja });
+    }
+    function carga() {
+      if (hecho) return; hecho = true;
+      var s = document.createElement("script");
+      s.src = "https://assets.calendly.com/assets/external/widget.js";
+      s.async = true;
+      s.onload = function () { listo = true; pinta(); };
+      document.head.appendChild(s);   // si no carga, queda el enlace para abrir Calendly
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ok = true, params = [];
+      CAMPOS.forEach(function (nombre, i) {
+        var campo = form.elements[nombre];
+        campo.value = campo.value.trim();
+        var valido = campo.checkValidity() && campo.value !== "";
+        campo.setAttribute("aria-invalid", valido ? "false" : "true");
+        if (!valido && ok) { ok = false; campo.focus(); }
+        params.push("a" + (i + 1) + "=" + encodeURIComponent(campo.value + (nombre === "privado" ? " %" : "")));
+      });
+      errorDatos.hidden = ok;
+      if (!ok) return;
+      urlFinal = url + "&" + params.join("&");
+      alt.href = "https://calendly.com/teresagarciadonas/consultoria-gratuita-adeliax?" + params.join("&");
+      form.hidden = true;
+      paso2.hidden = false;
+      document.getElementById("cal-titulo").focus();
+      carga(); pinta();
+    });
+    document.getElementById("datos-volver").addEventListener("click", function () {
+      paso2.hidden = true; form.hidden = false; form.elements[0].focus();
+    });
+    // Calendly avisa de la altura de su contenido: la caja crece a esa altura y así no aparece barra de scroll dentro.
+    // Se ignoran alturas absurdas (a veces avisa de 2px mientras carga) para que el calendario nunca se colapse.
+    window.addEventListener("message", function (e) {
+      if (e.origin !== "https://calendly.com") return;
+      if (!e.data || e.data.event !== "calendly.page_height") return;
+      var h = parseInt(e.data.payload && e.data.payload.height, 10);
+      if (h >= 450) caja.style.height = (h + 2) + "px";
+    });
+    // Reserva confirmada → conversión «Schedule». El identificador sale de la reserva de Calendly,
+    // así el navegador y el servidor usan el mismo y Meta la cuenta una sola vez.
+    window.addEventListener("message", function (e) {
+      if (e.origin !== "https://calendly.com") return;
+      if (!e.data || e.data.event !== "calendly.event_scheduled") return;
+      var invitado = (e.data.payload && e.data.payload.invitee && e.data.payload.invitee.uri) || "";
+      var id = invitado.split("/").pop();
+      if (id) meta.track("Schedule", {}, "Schedule-" + id, { invitee: invitado });
+    });
+    var gestos = ["scroll", "wheel", "pointerdown", "pointermove", "touchstart", "keydown"];
+    function alPrimerGesto() {
+      gestos.forEach(function (g) { window.removeEventListener(g, alPrimerGesto, { passive: true }); });
+      carga();
+    }
+    gestos.forEach(function (g) { window.addEventListener(g, alPrimerGesto, { passive: true }); });
+  })();
+
+  // Barra fija: aparece cuando la portada ya no se ve
+  (function () {
+    var barra = document.getElementById("barra");
+    var hero = document.querySelector(".hero");
+    var cierre = document.querySelector(".cierre");
+    if (!("IntersectionObserver" in window)) return;
+    var heroVisible = true, cierreVisible = false;
+    function pinta() {
+      var ver = !heroVisible && !cierreVisible;
+      barra.classList.toggle("ver", ver);
+      barra.setAttribute("aria-hidden", ver ? "false" : "true");
+      barra.querySelector("a").tabIndex = ver ? 0 : -1;
+    }
+    new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; pinta(); }).observe(hero);
+    new IntersectionObserver(function (e) { cierreVisible = e[0].isIntersecting; pinta(); }).observe(cierre);
+  })();
+
+  // Aparición suave al hacer scroll
+  (function () {
+    var els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) { els.forEach(function (el) { el.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+
+  // Aviso de cookies: la elección se recuerda 12 meses y se puede cambiar desde «Configurar cookies» en el pie
+  (function () {
+    var aviso = document.getElementById("aviso-cookies");
+    var config = document.getElementById("cookies-config");
+    if (!meta.configurado) { config.hidden = true; return; }   // sin píxel no hay cookies que pedir
+    var CLAVE = "adeliax-cookies", DOCE_MESES = 365 * 864e5;
+    function lee() {
+      try {
+        var v = JSON.parse(localStorage.getItem(CLAVE));
+        return v && Date.now() - v.fecha < DOCE_MESES ? v.eleccion : null;
+      } catch (e) { return null; }
+    }
+    function elige(eleccion) {
+      try { localStorage.setItem(CLAVE, JSON.stringify({ eleccion: eleccion, fecha: Date.now() })); } catch (e) {}
+      aviso.hidden = true;
+      if (eleccion === "aceptadas") meta.activar(); else meta.desactivar();
+    }
+    document.getElementById("cookies-si").addEventListener("click", function () { elige("aceptadas"); });
+    document.getElementById("cookies-no").addEventListener("click", function () { elige("rechazadas"); });
+    config.addEventListener("click", function () { aviso.hidden = false; aviso.querySelector("button").focus(); });
+    var eleccion = lee();
+    if (eleccion === "aceptadas") meta.activar();
+    // El aviso se muestra cuando ya han cargado las fuentes, para que no cambie de tamaño al aparecer
+    else if (eleccion !== "rechazadas") {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { aviso.hidden = false; });
+      else aviso.hidden = false;
+    }
+    // Enlace «Configurar cookies» de la política de cookies (index.html#configurar-cookies)
+    if (location.hash === "#configurar-cookies") config.click();
+  })();
+</script>
+</body>
+</html>

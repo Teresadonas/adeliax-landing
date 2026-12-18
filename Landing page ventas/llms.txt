@@ -1,0 +1,22 @@
+# Adeliax
+
+> Adeliax ayuda a clínicas privadas de España a recuperar a los pacientes que dejaron de venir. Un asistente de IA les escribe por WhatsApp en nombre de la clínica, con su tono y con huecos reales de su agenda. Fundadora: Teresa García-Donas. Contacto: hola@adeliax.com
+
+## Servicio
+- Para quién: clínicas con huecos libres en la agenda, más de 500 pacientes en su programa de citas y mayoría de pacientes privados.
+- Para quién no: clínicas con la agenda llena, con menos de 500 pacientes o que trabajan casi solo con mutuas.
+- Cómo funciona: 1) se buscan en la agenda los pacientes sin ninguna cita prevista; 2) la clínica aprueba los mensajes; 3) el asistente escribe por WhatsApp ofreciendo huecos reales; 4) el paciente reserva o su consulta pasa al equipo; 5) se cuentan los pacientes que acuden.
+- Piloto de 30 días: mínimo 10 pacientes de vuelta o Adeliax sigue gratis hasta conseguirlo. La clínica paga solo por los pacientes que acuden a su cita.
+
+## Criterios de seguridad del asistente
+- No habla de lesiones, diagnósticos ni tratamientos; solo gestiona agenda.
+- Se identifica como asistente de la clínica; no se hace pasar por una persona.
+- Solo escribe a pacientes de la clínica que dieron su teléfono, con mensajes sin datos de salud.
+- Quien pide no recibir más mensajes no vuelve a recibirlos.
+- Cualquier consulta clínica pasa al equipo de la clínica.
+- La clínica es responsable de los datos; Adeliax los trata por encargo, con contrato.
+
+## Páginas
+- [Página principal](https://www.adeliax.com/)
+- [Aviso legal](https://www.adeliax.com/aviso-legal.html)
+- [Privacidad](https://www.adeliax.com/privacidad.html)

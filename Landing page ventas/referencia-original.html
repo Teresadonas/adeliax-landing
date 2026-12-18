@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Álvaro Ferrer — Recupera las citas que se te caen | Clínicas dentales de Valencia</title>
+<style>
+  :root{
+    --tinta:#12222f; --tinta2:#4c6072; --tinta3:#7f8f9d;
+    --azul:#2b7de9; --azul-osc:#1f66c4; --azul-suave:#eaf3fe;
+    --ok:#1e9e62; --ok-bg:#e6f6ee; --mal:#d64545; --mal-bg:#fdecec;
+    --borde:#e1e8ef; --fondo:#f4f7fa; --papel:#fff;
+    --sombra:0 1px 2px rgba(18,34,47,.05), 0 12px 32px -20px rgba(18,34,47,.35);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:104px}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--fondo);color:var(--tinta);line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ══════════ El andamio: barra de clase (NO es parte de la landing) ══════════ */
+  .andamio{
+    position:sticky;top:0;z-index:60;background:var(--tinta);color:#dfe8ef;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;
+  }
+  .andamio .etq{color:#93a7b7}
+  .andamio .etq b{color:#fff;font-weight:600}
+  .andamio .btns{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+  .andamio button{
+    font-family:var(--mono);font-size:11.5px;font-weight:600;cursor:pointer;
+    border:1px solid #3c5468;background:transparent;color:#dfe8ef;
+    border-radius:6px;padding:6px 11px;
+  }
+  .andamio button:hover{background:#1d3244;border-color:#5b7488}
+  .andamio button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+  .pixel{font-size:11px;color:#93a7b7;display:none}
+  body.anotado .pixel{display:inline}
+  .pixel b{color:#f0b44a;font-weight:600}
+  .pixel.activo b{color:#6fd39d}
+
+  /* ══════════ La landing ══════════ */
+  .landing{max-width:720px;margin:0 auto;padding:0 18px 90px}
+
+  /* Marcas del despiece */
+  .pieza{position:relative}
+  body.anotado .pieza{outline:1.5px dashed var(--azul);outline-offset:9px;border-radius:4px;margin-bottom:34px}
+  body.anotado .pieza::before{
+    content:attr(data-n);position:absolute;top:-12px;left:-12px;z-index:5;
+    width:26px;height:26px;border-radius:50%;background:var(--azul);color:#fff;
+    font:700 13px/26px var(--mono);text-align:center;
+  }
+  .nota{display:none}
+  body.anotado .nota{
+    display:block;margin-top:12px;padding:9px 12px;border-left:2px solid var(--azul);
+    background:var(--azul-suave);color:#1a3e6b;font-size:12.5px;line-height:1.45;border-radius:0 4px 4px 0;
+  }
+  .nota b{font-weight:600}
+  .marca6{display:none}
+  body.anotado .marca6{
+    display:flex;align-items:center;gap:8px;margin-bottom:14px;
+    font-family:var(--mono);font-size:11.5px;color:var(--azul);
+  }
+  body.anotado .marca6 i{
+    width:22px;height:22px;border-radius:50%;background:var(--azul);color:#fff;flex:0 0 auto;
+    font:700 12px/22px var(--mono);text-align:center;font-style:normal;
+  }
+  /* Las secciones de desarrollo no son piezas del funnel: se marcan por la pregunta que contestan */
+  .preg{display:none}
+  body.anotado .preg{
+    display:table;margin-bottom:12px;font-family:var(--mono);font-size:11px;
+    color:#1a3e6b;background:var(--azul-suave);border:1px dashed var(--azul);
+    border-radius:20px;padding:4px 11px;
+  }
+  body.esqueleto .desarrollo{display:none}
+
+  /* Pieza 1 — llamada al nicho */
+  .nicho{padding:40px 0 0;text-align:center}
+  .nicho h2{font-size:23px;font-weight:800;letter-spacing:-.015em;color:var(--azul);line-height:1.25}
+  .nicho .apoyo{margin-top:7px;color:var(--tinta3);font-size:14px}
+
+  /* Pieza 2 — titular de resultado */
+  .titular{text-align:center;padding-top:20px}
+  .titular h1{font-size:34px;line-height:1.13;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+  .titular p{margin-top:13px;color:var(--tinta2);font-size:16.5px;text-wrap:pretty}
+
+  /* Pieza 3 — el VSL */
+  .vsl-zona{padding-top:26px}
+  .vsl-titulo{text-align:center;font-size:14px;color:var(--tinta2);margin-bottom:10px}
+  .vsl-titulo b{color:var(--tinta);font-weight:600}
+  .vsl{
+    position:relative;aspect-ratio:16/9;background:#0d1b26;border-radius:14px;overflow:hidden;
+    box-shadow:var(--sombra);cursor:pointer;
+  }
+  .escena{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}
+  .escena.ver{opacity:1}
+  .cara{background:#16293a}
+  .retrato{width:100%;height:100%;display:block}
+  .rotulo{
+    position:absolute;left:16px;bottom:106px;max-width:70%;background:rgba(13,27,38,.86);color:#fff;
+    border-left:3px solid var(--azul);padding:7px 12px;border-radius:0 5px 5px 0;
+    opacity:0;transition:opacity .35s;
+  }
+  .rotulo.ver{opacity:1}
+  .rotulo b{display:block;font-size:14px;font-weight:700}
+  .rotulo span{font-size:11.5px;color:#a9bccb}
+
+  .pantalla{background:#16293a;padding:4% 5% 21%}
+  .navegador{background:#fff;border-radius:7px;height:100%;overflow:hidden;display:flex;flex-direction:column}
+  .nav-barra{background:#eef2f6;border-bottom:1px solid #dde5ec;display:flex;align-items:center;gap:6px;padding:6px 9px;flex:0 0 auto}
+  .nav-punto{width:7px;height:7px;border-radius:50%;background:#cbd6e0}
+  .nav-url{
+    flex:1;background:#fff;border:1px solid #dde5ec;border-radius:20px;
+    font-family:var(--mono);font-size:10px;color:#4c6072;padding:3px 10px;margin-left:5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .nav-cuerpo{flex:1;display:flex;min-height:0}
+  .mini-agenda{flex:1.25;padding:8px 10px;border-right:1px solid #eef2f6;min-width:0}
+  .mini-tit{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#7f8f9d;margin-bottom:6px}
+  .mini-fila{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #f3f6f9;font-size:10.5px}
+  .mini-fila:last-child{border-bottom:none}
+  .mini-hora{font-weight:700;font-family:var(--mono);font-size:10px;color:var(--tinta);min-width:34px}
+  .mini-quien{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tinta2)}
+  .mini-est{font-size:8.5px;font-weight:700;border-radius:20px;padding:2px 7px;white-space:nowrap}
+  .e-ok{background:var(--azul-suave);color:var(--azul)}
+  .e-mal{background:var(--mal-bg);color:var(--mal)}
+  .e-rec{background:var(--ok-bg);color:var(--ok)}
+  .mini-chat{flex:1;background:#efe7dc;padding:8px;display:flex;flex-direction:column;gap:5px;justify-content:flex-end;min-width:0}
+  .mini-msg{
+    font-size:9.5px;line-height:1.35;background:#fff;border-radius:7px;padding:5px 7px;max-width:94%;
+    opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;
+  }
+  .mini-msg.ver{opacity:1;transform:none}
+  .mini-msg.suyo{background:#d9fdd3;align-self:flex-end}
+  .cara-pip{
+    position:absolute;right:14px;top:14px;width:62px;height:62px;border-radius:50%;
+    overflow:hidden;border:2px solid rgba(255,255,255,.85);background:#16293a;
+  }
+
+  .poster{position:absolute;inset:0;background:#16293a;display:block;transition:opacity .3s}
+  .poster.fuera{opacity:0;pointer-events:none}
+  .poster .capa{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:18px;
+    background:linear-gradient(180deg,rgba(13,27,38,.15) 0%,rgba(13,27,38,.78) 72%);
+  }
+  .play{
+    width:66px;height:66px;border-radius:50%;background:var(--azul);border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(43,125,233,.45);
+  }
+  .play:hover{background:var(--azul-osc)}
+  .play svg{margin-left:4px}
+  .poster h3{color:#fff;font-size:17px;font-weight:700;margin-top:16px;letter-spacing:-.01em;text-wrap:balance}
+  .poster p{color:#b9cad7;font-size:12.5px;margin-top:6px;font-family:var(--mono)}
+
+  .subs{position:absolute;left:0;right:0;bottom:52px;padding:0 14px;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+  .subs.ver{opacity:1}
+  .subs span{
+    display:inline-block;background:rgba(9,18,26,.86);color:#fff;font-size:13.5px;line-height:1.4;
+    padding:5px 11px;border-radius:5px;text-wrap:balance;max-width:100%;
+  }
+  .mando{
+    position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(9,18,26,.9) 45%);
+    padding:22px 12px 9px;display:flex;align-items:center;gap:10px;
+  }
+  .mando button{background:none;border:none;color:#fff;cursor:pointer;display:flex;padding:2px}
+  .pista{flex:1;height:4px;background:rgba(255,255,255,.25);border-radius:3px;cursor:pointer;position:relative}
+  .relleno{height:100%;width:0;background:var(--azul);border-radius:3px}
+  .reloj{font-family:var(--mono);font-size:11px;color:#cdd9e3;min-width:66px;text-align:right}
+  .bloque-etq{
+    position:absolute;top:12px;left:12px;display:none;font-family:var(--mono);font-size:10.5px;
+    background:rgba(43,125,233,.92);color:#fff;padding:4px 9px;border-radius:4px;font-weight:600;
+  }
+  body.anotado .bloque-etq.ver{display:block}
+
+  /* Pieza 4 — quitada: el aviso solo se ve en modo anotado */
+  .ausente{display:none}
+  body.anotado .ausente{
+    display:block;margin:30px 0 34px;border:1.5px dashed var(--aviso, #b06a12);
+    border-radius:10px;padding:15px 17px;background:#fdf6ec;
+  }
+  body.anotado .ausente b{display:block;font-size:14px;font-weight:700;color:#8a5310;margin-bottom:6px}
+  body.anotado .ausente span{display:block;font-size:12.5px;line-height:1.5;color:#7a5a34}
+  body.anotado .ausente span b{display:inline;font-size:inherit;color:#7a5a34;margin:0}
+
+  /* CTA repetido: siempre al mismo sitio, el formulario */
+  .cta{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--azul);color:#fff;
+    border:none;border-radius:12px;padding:17px 30px;font-size:17px;font-weight:700;cursor:pointer;
+    font-family:inherit;box-shadow:0 8px 22px -12px rgba(43,125,233,.9);
+  }
+  .cta:hover{background:var(--azul-osc)}
+  .cta-zona{text-align:center;padding-top:26px}
+  .cta-zona .bajo{margin-top:11px;color:var(--tinta3);font-size:13px;line-height:1.5}
+
+  /* Secciones de desarrollo */
+  .seccion{padding-top:52px}
+  .eyebrow{
+    display:block;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.09em;
+    text-transform:uppercase;color:var(--azul);
+  }
+  .seccion h2{font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.025em;margin-top:9px;text-wrap:balance}
+  .seccion .entradilla{margin-top:11px;color:var(--tinta2);font-size:16px;text-wrap:pretty}
+
+  /* El relato del problema */
+  .relato{
+    background:var(--papel);border:1px solid var(--borde);border-left:4px solid var(--tinta);
+    border-radius:0 14px 14px 0;padding:24px 24px 22px;margin-top:20px;
+  }
+  .relato p{font-size:16.5px;line-height:1.65;color:var(--tinta)}
+  .relato p + p{margin-top:14px}
+  .relato .seco{font-weight:700}
+  .fugas{display:grid;gap:11px;margin-top:18px}
+  .fuga{display:flex;gap:13px;align-items:flex-start;background:var(--papel);border:1px solid var(--borde);border-radius:12px;padding:15px 17px}
+  .fuga .x{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--mal-bg);color:var(--mal);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-top:1px;
+  }
+  .fuga b{display:block;font-size:15.5px;font-weight:700}
+  .fuga span{display:block;color:var(--tinta2);font-size:14px;margin-top:3px}
+
+  /* Beneficios */
+  .beneficios{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:22px}
+  .ben{background:var(--papel);border:1px solid var(--borde);border-radius:14px;padding:19px 20px}
+  .ben .ico{
+    width:34px;height:34px;border-radius:10px;background:var(--azul-suave);color:var(--azul);
+    display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  }
+  .ben b{display:block;font-size:16px;font-weight:700;line-height:1.3}
+  .ben span{display:block;color:var(--tinta2);font-size:14px;margin-top:7px;line-height:1.5}
+
+  /* Cómo funciona */
+  .pasos3{margin-top:22px;border:1px solid var(--borde);border-radius:14px;background:var(--papel);overflow:hidden}
+  .p3{display:flex;gap:16px;padding:19px 20px;border-bottom:1px solid var(--borde)}
+  .p3:last-child{border-bottom:none}
+  .p3 .n{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--tinta);color:#fff;
+    font:700 14px/30px var(--mono);text-align:center;
+  }
+  .p3 b{display:block;font-size:16px;font-weight:700}
+  .p3 span{display:block;color:var(--tinta2);font-size:14px;margin-top:4px;line-height:1.5}
+  .remate{
+    margin-top:16px;background:var(--tinta);color:#e6eef4;border-radius:12px;padding:17px 20px;
+    font-size:16px;line-height:1.5;
+  }
+  .remate b{color:#fff;font-weight:700}
+
+  /* Prueba */
+  .quien{display:flex;gap:15px;align-items:center;background:var(--papel);border:1px solid var(--borde);border-radius:14px;padding:18px 20px;margin-top:22px}
+  .quien .foto{flex:0 0 auto;width:62px;height:62px;border-radius:50%;overflow:hidden;background:#16293a}
+  .quien b{display:block;font-size:16px;font-weight:700}
+  .quien span{display:block;color:var(--tinta2);font-size:14px;margin-top:5px;line-height:1.5}
+  .hueco{
+    margin-top:13px;border:1.5px dashed var(--tinta3);border-radius:14px;padding:18px 20px;
+    background:transparent;color:var(--tinta3);
+  }
+  .hueco > b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2)}
+  .hueco span b{font-weight:700;color:var(--tinta2)}
+  .hueco span{display:block;font-size:14px;margin-top:7px;line-height:1.5}
+
+  /* El piloto */
+  .piloto{background:var(--papel);border:1px solid var(--borde);border-radius:14px;padding:22px 24px;margin-top:20px}
+  .piloto li{display:flex;gap:11px;align-items:flex-start;list-style:none;font-size:15.5px;line-height:1.5}
+  .piloto li + li{margin-top:13px}
+  .piloto .tic{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:var(--ok-bg);color:var(--ok);
+    display:flex;align-items:center;justify-content:center;margin-top:2px;
+  }
+
+  /* Objeciones */
+  .faq{margin-top:20px;border:1px solid var(--borde);border-radius:14px;background:var(--papel);overflow:hidden}
+  .faq-item{border-bottom:1px solid var(--borde)}
+  .faq-item:last-child{border-bottom:none}
+  .faq-q{
+    width:100%;display:flex;align-items:center;gap:13px;background:none;border:none;cursor:pointer;
+    padding:17px 20px;font-family:inherit;font-size:16px;font-weight:600;color:var(--tinta);text-align:left;
+  }
+  .faq-q:hover{background:var(--fondo)}
+  .faq-q .mas{margin-left:auto;flex:0 0 auto;color:var(--azul);transition:transform .18s}
+  .faq-item.abierta .faq-q .mas{transform:rotate(45deg)}
+  .faq-r{display:none;padding:0 20px 18px;color:var(--tinta2);font-size:15px;line-height:1.6}
+  .faq-item.abierta .faq-r{display:block}
+
+  /* Piezas 5 + 6 */
+  .flujo{background:var(--papel);border:1px solid var(--borde);border-radius:16px;margin-top:20px;box-shadow:var(--sombra);overflow:hidden}
+  .flujo-cab{padding:22px 22px 0}
+  .flujo-cab h2{font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .flujo-cab p{color:var(--tinta2);font-size:14px;margin-top:5px}
+  .pasos{display:flex;gap:5px;padding:16px 22px 0}
+  .pasos i{flex:1;height:3px;background:var(--borde);border-radius:2px}
+  .pasos i.hecho{background:var(--azul)}
+  .paso{display:none;padding:20px 22px 24px}
+  .paso.ver{display:block}
+  .paso h3{font-size:17px;font-weight:700;line-height:1.3}
+  .justifica{color:var(--tinta2);font-size:13.5px;margin-top:7px;font-style:italic}
+  .opciones{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .op{
+    display:flex;align-items:center;gap:11px;border:1.5px solid var(--borde);border-radius:10px;
+    padding:14px 16px;font-size:16px;cursor:pointer;background:var(--papel);text-align:left;
+    color:var(--tinta);font-family:inherit;transition:border-color .12s,background .12s;
+  }
+  .op:hover{border-color:var(--azul);background:var(--azul-suave)}
+  .op b{font-weight:600}
+  .campos{display:flex;flex-direction:column;gap:13px;margin-top:16px}
+  .campo label{display:block;font-size:13px;font-weight:600;color:var(--tinta2);margin-bottom:5px}
+  .campo input{
+    width:100%;border:1.5px solid var(--borde);border-radius:9px;padding:13px 14px;
+    font-size:16px;font-family:inherit;color:var(--tinta);background:var(--papel);
+  }
+  .campo input:focus{outline:none;border-color:var(--azul)}
+  .campo input.mal{border-color:var(--mal);background:var(--mal-bg)}
+  .consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:var(--tinta2);line-height:1.45}
+  .consent input{width:19px;height:19px;flex:0 0 auto;margin-top:1px;accent-color:var(--azul)}
+  .consent button{background:none;border:none;color:var(--azul);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+  .falta{display:none;margin-top:11px;background:var(--mal-bg);color:#8f2a2a;border-radius:8px;padding:9px 12px;font-size:13px}
+  .enviar{
+    width:100%;margin-top:18px;background:var(--azul);color:#fff;border:none;border-radius:11px;
+    padding:16px;font-size:16.5px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .enviar:hover{background:var(--azul-osc)}
+  .atras{background:none;border:none;color:var(--tinta3);font-size:13px;cursor:pointer;margin-top:14px;font-family:inherit}
+  .atras:hover{color:var(--tinta2)}
+  .heredado{display:flex;align-items:center;gap:9px;background:var(--ok-bg);color:#14603c;border-radius:9px;padding:11px 14px;font-size:13px;margin-top:14px;line-height:1.4}
+  .heredado b{font-weight:700}
+  .dias{display:flex;gap:8px;overflow-x:auto;margin-top:18px;padding-bottom:4px}
+  .dia{flex:0 0 auto;border:1.5px solid var(--borde);border-radius:10px;padding:10px 13px;text-align:center;cursor:pointer;background:var(--papel);font-family:inherit;color:var(--tinta)}
+  .dia.on{border-color:var(--azul);background:var(--azul-suave)}
+  .dia span{display:block;font-size:11px;color:var(--tinta3);text-transform:uppercase;letter-spacing:.05em}
+  .dia b{display:block;font-size:19px;font-weight:700;margin-top:2px}
+  .horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px;margin-top:14px}
+  .hora-btn{border:1.5px solid var(--borde);border-radius:9px;padding:13px 6px;font-size:15px;font-weight:600;cursor:pointer;background:var(--papel);font-family:var(--mono);color:var(--tinta)}
+  .hora-btn:hover{border-color:var(--azul);background:var(--azul-suave);color:var(--azul)}
+  .listo{text-align:center;padding:34px 22px 30px}
+  .tic{width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .listo h3{font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .listo .cuando{font-family:var(--mono);font-size:15px;color:var(--azul);font-weight:600;margin-top:9px}
+  .listo p{color:var(--tinta2);font-size:14px;margin-top:12px;line-height:1.5}
+
+  .pie{text-align:center;padding:34px 0 0;color:var(--tinta3);font-size:12px;line-height:1.7}
+  .pie button{background:none;border:none;color:var(--tinta3);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+  .pie button:hover{color:var(--tinta2)}
+  .pie .legal{margin-top:9px;font-size:11.5px;color:#a7b4bf}
+
+  /* Barra fija de reserva: aparece cuando el hero queda atrás */
+  .barra{
+    position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(255,255,255,.96);
+    border-top:1px solid var(--borde);padding:11px 16px calc(11px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:13px;transform:translateY(105%);transition:transform .25s;
+    box-shadow:0 -6px 24px -18px rgba(18,34,47,.6);
+  }
+  .barra.ver{transform:none}
+  .barra .txt{flex:1;min-width:0;font-size:13px;line-height:1.35;color:var(--tinta2)}
+  .barra .txt b{display:block;color:var(--tinta);font-size:14.5px;font-weight:700}
+  .barra button{
+    flex:0 0 auto;background:var(--azul);color:#fff;border:none;border-radius:10px;
+    padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .barra button:hover{background:var(--azul-osc)}
+
+  /* Cookies y modal */
+  .cookies{
+    position:fixed;left:12px;right:12px;bottom:12px;z-index:70;background:var(--tinta);color:#dfe8ef;
+    border-radius:13px;padding:16px 18px;box-shadow:0 12px 40px -12px rgba(18,34,47,.6);
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:690px;margin:0 auto;
+  }
+  .cookies.fuera{display:none}
+  .cookies p{flex:1;min-width:230px;font-size:13px;line-height:1.45}
+  .cookies button{border-radius:8px;padding:10px 16px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid #3c5468;background:transparent;color:#dfe8ef}
+  .cookies button.si{background:var(--azul);border-color:var(--azul);color:#fff}
+  .cookies button.enlace{border:none;text-decoration:underline;padding:10px 4px;color:#93a7b7}
+
+  .velo{position:fixed;inset:0;z-index:80;background:rgba(18,34,47,.55);display:none;align-items:center;justify-content:center;padding:18px}
+  .velo.ver{display:flex}
+  .modal{background:var(--papel);border-radius:15px;max-width:560px;width:100%;max-height:82vh;overflow-y:auto;padding:26px;box-shadow:var(--sombra)}
+  .modal h3{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .modal h4{font-size:14px;font-weight:700;margin-top:18px}
+  .modal p{font-size:13.5px;color:var(--tinta2);margin-top:7px;line-height:1.55}
+  .modal .cerrar{margin-top:22px;width:100%;background:var(--tinta);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+  .modal .aviso{margin-top:18px;background:var(--fondo);border-radius:9px;padding:12px 14px;font-size:12.5px;color:var(--tinta2);line-height:1.5}
+
+  @media (max-width:600px){
+    html{scroll-padding-top:88px}
+    .andamio{padding:8px 12px;gap:7px}
+    .andamio .etq{font-size:10.5px}
+    .etq-larga{display:none}
+    .andamio button{padding:5px 9px;font-size:10.5px}
+    body.anotado .preg{font-size:10px;padding:4px 9px}
+    .titular h1{font-size:28px}
+    .nicho h2{font-size:22px}
+    .seccion h2{font-size:23px}
+    .seccion{padding-top:44px}
+    .beneficios{grid-template-columns:1fr}
+    .relato{padding:20px 18px}
+    .relato p{font-size:16px}
+    .subs{bottom:48px}
+    .subs span{font-size:12px}
+    .rotulo{display:none}   /* en un vídeo de móvil no caben rótulo y subtítulos a la vez */
+    .cara-pip{width:44px;height:44px;right:10px;top:10px}
+    .poster h3{font-size:15px}
+    .cta{width:100%;padding:16px 20px;font-size:16px}
+    .barra .txt{font-size:12px}
+    .barra .txt b{font-size:13.5px}
+    .barra button{padding:12px 16px;font-size:14px}
+    body.anotado .pieza{outline-offset:6px}
+    body.anotado .pieza::before{left:-9px;top:-9px}
+  }
+</style>
+</head>
+<body>
+
+<!-- El retrato, definido una vez y reutilizado en el póster, el vídeo y el recuadro pequeño -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="retrato" viewBox="0 0 320 180">
+    <rect width="320" height="180" fill="#16293a"/>
+    <!-- la ventana: la luz entra de frente, nunca por detrás -->
+    <rect x="224" y="24" width="74" height="56" rx="2" fill="#22394e"/>
+    <line x1="261" y1="24" x2="261" y2="80" stroke="#2e4c66" stroke-width="1.5"/>
+    <line x1="224" y1="52" x2="298" y2="52" stroke="#2e4c66" stroke-width="1.5"/>
+    <path d="M34 180c10-42 58-62 126-62s116 20 126 62z" fill="#25415b"/>
+    <path d="M149 96h22v28q-11 7-22 0z" fill="#c1946f"/>
+    <path d="M143 126q17 12 34 0" stroke="#33536f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="135" cy="78" rx="3.6" ry="5.4" fill="#d09b78"/>
+    <ellipse cx="185" cy="78" rx="3.6" ry="5.4" fill="#d09b78"/>
+    <ellipse cx="160" cy="76" rx="25" ry="29" fill="#d9a984"/>
+    <path d="M135 76c0-21 11-32 25-32s25 11 25 32c-3-13-11-18-25-18s-22 5-25 18z" fill="#332c2a"/>
+    <path d="M144 70q6-3 13 0M163 70q7-3 13 0" stroke="#332c2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="150.5" cy="77" r="2.4" fill="#2b2422"/>
+    <circle cx="169.5" cy="77" r="2.4" fill="#2b2422"/>
+    <path d="M154 90q6 4 12 0" stroke="#a9714f" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- ═════ ANDAMIO DE CLASE — esto NO forma parte de la landing ═════ -->
+<div class="andamio">
+  <span class="etq">Maqueta de ejemplo · <b>F3 Lanza — Tu funnel</b><span class="etq-larga"> · datos ficticios</span></span>
+  <span class="pixel" id="pixel">pixel: <b>en espera del consentimiento</b></span>
+  <span class="btns">
+    <button id="btn-anota" onclick="alternaAnotaciones()">Ver las 6 piezas</button>
+    <button id="btn-esq" onclick="alternaEsqueleto()">Solo el esqueleto</button>
+    <button onclick="reiniciar()">↺ Reiniciar</button>
+  </span>
+</div>
+
+<div class="landing">
+
+  <!-- 1 · LLAMADA A TU NICHO -->
+  <section class="pieza nicho" data-n="1">
+    <h2>Clínicas dentales de Valencia</h2>
+    <p class="apoyo">Si la clínica es tuya, esto es para ti.</p>
+    <p class="nota"><b>Pieza 1 — Llamada a tu nicho.</b> Arriba del todo y en grande. Es el filtro más barato que existe: quien no es tu cliente se va aquí y te ahorra el clic.</p>
+  </section>
+
+  <!-- 2 · TITULAR DE RESULTADO -->
+  <section class="pieza titular" data-n="2">
+    <h1>Recupera las citas que se te caen cada semana, sin contratar a nadie más</h1>
+    <p>Cuando un paciente cancela o no aparece, el hueco se rellena solo: el sistema le escribe, le ofrece los huecos libres de tu agenda y confirma el cambio.</p>
+    <p class="nota"><b>Pieza 2 — Titular de resultado.</b> Lo que consigue, no lo que es, y con <b>las mismas palabras que tu anuncio</b>. No lo adivines: lanza, mira qué anuncio gana y copia ESE mensaje aquí.</p>
+  </section>
+
+  <!-- 3 · TU VSL -->
+  <section class="pieza vsl-zona" data-n="3">
+    <p class="vsl-titulo"><b>Te lo enseño funcionando en 3 minutos</b> — sin presentación ni jerga</p>
+
+    <div class="vsl" id="vsl" onclick="alternaPlay(event)">
+
+      <div class="escena cara" id="esc-cara">
+        <svg class="retrato" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#retrato" width="320" height="180"/></svg>
+        <div class="rotulo" id="rotulo">
+          <b>Álvaro Ferrer</b>
+          <span>Construyo sistemas que recuperan las citas que se pierden en clínicas dentales</span>
+        </div>
+      </div>
+
+      <div class="escena pantalla" id="esc-pantalla">
+        <div class="navegador">
+          <div class="nav-barra">
+            <span class="nav-punto"></span><span class="nav-punto"></span><span class="nav-punto"></span>
+            <span class="nav-url">demo.alvaroferrer.es/clinica-ensanche</span>
+          </div>
+          <div class="nav-cuerpo">
+            <div class="mini-agenda">
+              <div class="mini-tit">Agenda — hoy</div>
+              <div class="mini-fila"><span class="mini-hora">10:00</span><span class="mini-quien">Lucía Ferrer</span><span class="mini-est e-ok">Confirmada</span></div>
+              <div class="mini-fila"><span class="mini-hora" id="m-hora">11:30</span><span class="mini-quien">Jorge Lamas</span><span class="mini-est e-ok" id="m-est">Confirmada</span></div>
+              <div class="mini-fila"><span class="mini-hora">16:00</span><span class="mini-quien">Andrés Molina</span><span class="mini-est e-ok">Confirmada</span></div>
+            </div>
+            <div class="mini-chat">
+              <div class="mini-msg" id="m1">Hola Jorge, hemos visto que tu cita de hoy se ha cancelado. ¿Te busco otro hueco?</div>
+              <div class="mini-msg suyo" id="m2">Sí, mejor por la tarde</div>
+              <div class="mini-msg" id="m3">Confirmada para hoy a las 13:00. Te esperamos.</div>
+            </div>
+          </div>
+        </div>
+        <div class="cara-pip">
+          <svg viewBox="126 44 68 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#retrato" width="320" height="180"/></svg>
+        </div>
+      </div>
+
+      <span class="bloque-etq" id="bloque-etq"></span>
+      <div class="subs" id="subs"><span></span></div>
+
+      <div class="poster" id="poster">
+        <svg class="retrato" viewBox="58 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#retrato" width="320" height="180"/></svg>
+        <div class="capa">
+          <button class="play" aria-label="Reproducir el vídeo">
+            <svg width="24" height="26" viewBox="0 0 24 26" fill="#fff"><path d="M2 1.5v23l20-11.5z"/></svg>
+          </button>
+          <h3>«No voy a pedirte que me creas. Mira esto funcionando.»</h3>
+          <p>3 min · Álvaro Ferrer</p>
+        </div>
+      </div>
+
+      <div class="mando">
+        <button id="btn-play" onclick="alternaPlay(event)" aria-label="Reproducir o pausar">
+          <svg width="14" height="16" viewBox="0 0 14 16" fill="#fff"><path d="M1 1v14l12-7z"/></svg>
+        </button>
+        <div class="pista" onclick="saltaA(event)"><div class="relleno" id="relleno"></div></div>
+        <span class="reloj" id="reloj">0:00 / 3:00</span>
+      </div>
+    </div>
+
+    <p class="nota"><b>Pieza 3 — Tu VSL.</b> Los cinco bloques del guion, en orden, y el bloque 2 —«no me creas, míralo funcionar»— es el más largo y el intocable. Miniatura con tu cara y subtítulos siempre: mucha gente lo verá sin sonido. <b>Al menos un 20% de quien llega debería darle al play.</b> El reloj marca los 3 minutos que duraría el tuyo; esta maqueta los recorre en 44 segundos para no parar la clase.</p>
+  </section>
+
+  <!-- 4 · TU DEMO — QUITADA EN ESTA VERSIÓN (ver la nota) -->
+  <div class="ausente">
+    <b>Pieza 4 — Tu demo, enlazada · quitada a propósito</b>
+    <span>La lección la pide aquí: «el botón que dice míralo funcionar, tu prueba y lo único de esta página que nadie más puede poner». Se ha quitado para que <b>ningún clic pagado salga de la landing</b>, y con ella se va la prueba que la lección asigna a la segunda pregunta del dueño («¿qué resultado puedo conseguir yo?»), que aquí sostienen la sección de beneficios y el vídeo. Lo que queda de prueba es el bloque 2 del VSL, donde la demo se ve funcionando sin que nadie se mueva de aquí. <b>Si la recuperas, que sea embebida en la propia página, nunca como enlace a otra.</b></span>
+  </div>
+
+  <!-- CTA principal, justo después del hero -->
+  <div class="cta-zona desarrollo">
+    <button class="cta" onclick="alFormulario()">Reservar mi llamada de 20 minutos</button>
+    <p class="bajo">Sin compromiso. Si veo que no puedo ayudarte, te lo digo en esa misma llamada.</p>
+    <p class="nota"><b>El primer CTA, y todos los que vienen detrás, llevan al mismo sitio:</b> el formulario de abajo. Repetir la llamada a la acción en una página larga no es insistir, es no obligar a nadie a buscarla. Lo que no se repite nunca es el <b>destino</b>: una sola instrucción, un solo flujo.</p>
+  </div>
+
+  <!-- ═══ El problema, contado como se vive ═══ -->
+  <section class="seccion desarrollo">
+    <span class="preg">Responde: ¿qué problema me resuelve de verdad?</span>
+    <span class="eyebrow">El agujero de siempre</span>
+    <h2>Son las seis y cuarto de un martes</h2>
+
+    <div class="relato">
+      <p>Llama la señora de las 18:30. Que le ha surgido algo. Que ya llamará ella otro día.</p>
+      <p>Cuelgas y miras el hueco: media hora de sillón con la lámpara encendida y el equipo cobrando. Piensas que habría que llamar a alguien de la lista de espera. Y justo entonces entra un paciente por la puerta, suena otra vez el teléfono, y a las ocho cierras sin haber llamado a nadie.</p>
+      <p class="seco">El jueves vuelve a pasar. Y el martes siguiente.</p>
+    </div>
+
+    <div class="fugas">
+      <div class="fuga">
+        <span class="x">✕</span>
+        <div><b>El hueco no se rellena solo</b><span>Recuperarlo son cuarenta minutos de llamadas a gente que no coge el teléfono a media mañana.</span></div>
+      </div>
+      <div class="fuga">
+        <span class="x">✕</span>
+        <div><b>Recepción está a otra cosa</b><span>Y hace bien: atender al paciente que tiene delante siempre gana al que acaba de irse.</span></div>
+      </div>
+      <div class="fuga">
+        <span class="x">✕</span>
+        <div><b>La lista de espera existe, pero no se llama</b><span>Está impresa, está actualizada y lleva semanas sin que nadie la mire.</span></div>
+      </div>
+    </div>
+
+    <p class="nota"><b>Esto es el avatar de F1 puesto en la página.</b> El dolor va en las palabras literales de tus reseñas y de tus conversaciones, no en las tuyas. Y describe <b>un martes concreto</b>, no «la ineficiencia operativa»: el dueño tiene que reconocerse en la escena en los primeros tres segundos, o se va.</p>
+  </section>
+
+  <!-- ═══ Beneficios: resultado, no características ═══ -->
+  <section class="seccion desarrollo">
+    <span class="preg">Responde: ¿qué resultado puedo conseguir yo?</span>
+    <span class="eyebrow">Lo que cambia</span>
+    <h2>Qué pasa el martes que viene</h2>
+    <p class="entradilla">El mismo martes, la misma cancelación a las seis y cuarto. Con una diferencia.</p>
+
+    <div class="beneficios">
+      <div class="ben">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7"/><path d="M9 5v4l3 2"/></svg></span>
+        <b>El hueco se ofrece en 90 segundos</b>
+        <span>En cuanto la cita cae, el sistema escribe al paciente y le enseña los dos huecos que de verdad tienes libres esa semana.</span>
+      </div>
+      <div class="ben">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15c0-3 2.9-4.6 6.5-4.6S15.5 12 15.5 15"/><circle cx="9" cy="5.5" r="3"/></svg></span>
+        <b>Tu recepción no toca nada</b>
+        <span>No es una tarea más para tu equipo: es una tarea menos. Ven la agenda ya recolocada cuando vuelven a mirarla.</span>
+      </div>
+      <div class="ben">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 9.2a6.3 6.3 0 0 1-6.8 6.3L3 16.5l1-5.4A6.3 6.3 0 1 1 15.5 9.2z"/></svg></span>
+        <b>El paciente contesta pulsando</b>
+        <span>Nada de rellenar nada: elige hora con un toque desde el móvil, como quien confirma un pedido. Y por eso contesta.</span>
+      </div>
+      <div class="ben">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15.5h13M5 12.5V8M9 12.5V4M13 12.5V9.5"/></svg></span>
+        <b>Ves lo que se ha recuperado</b>
+        <span>Un contador con las citas rescatadas y lo que suponen a tu ticket medio. Sin informes de veinte páginas que no abre nadie.</span>
+      </div>
+    </div>
+
+    <p class="nota"><b>Beneficios, no características.</b> Cada tarjeta dice lo que el dueño consigue, no lo que el software hace: «tu recepción no toca nada», no «integración con la agenda vía API». Y ni una cifra prometida — «te ahorro X€ al mes» sin datos que lo sostengan resta en vez de sumar.</p>
+  </section>
+
+  <!-- ═══ Cómo funciona ═══ -->
+  <section class="seccion desarrollo">
+    <span class="preg">Responde: ¿qué tengo que hacer yo para que funcione?</span>
+    <span class="eyebrow">Cómo funciona</span>
+    <h2>Tres pasos, y dos son del sistema</h2>
+
+    <div class="pasos3">
+      <div class="p3">
+        <span class="n">1</span>
+        <div><b>Se cae una cita</b><span>El sistema lo ve en tu agenda en cuanto pasa: da igual que sea una cancelación por teléfono o un paciente que no aparece.</span></div>
+      </div>
+      <div class="p3">
+        <span class="n">2</span>
+        <div><b>Se escribe al paciente</b><span>Con tu tono, con el nombre de tu clínica y con los huecos reales que te quedan. La conversación va guiada: elige hora o dice que ahora no puede.</span></div>
+      </div>
+      <div class="p3">
+        <span class="n">3</span>
+        <div><b>La agenda se recoloca</b><span>La cita reaparece en su hueco nuevo y tú te enteras cuando ya está hecho.</span></div>
+      </div>
+    </div>
+
+    <div class="remate">Lo que tienes que hacer tú: <b>nada</b>. Es literal, y es toda la gracia.</div>
+
+    <p class="nota"><b>La cuarta pregunta del dueño es la que más se olvida:</b> «¿qué tengo que hacer yo para que funcione?». Detrás de ella está el miedo real —que esto sea otro programa que hay que aprender y otra cosa que mantener—, y se desactiva enseñando el reparto de trabajo, no prometiendo que es fácil.</p>
+  </section>
+
+  <!-- ═══ Prueba ═══ -->
+  <section class="seccion desarrollo">
+    <span class="preg">Responde: ¿puedo fiarme de esta persona?</span>
+    <span class="eyebrow">Quién está detrás</span>
+    <h2>Con quién vas a hablar</h2>
+    <p class="entradilla">No tengo veinte casos de éxito que enseñarte. Tengo el sistema construido y funcionando —lo acabas de ver arriba— y te lo enseño en directo en la llamada, con los datos de tu clínica delante.</p>
+
+    <div class="quien">
+      <span class="foto"><svg viewBox="126 44 68 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true" width="62" height="62"><use href="#retrato" width="320" height="180"/></svg></span>
+      <div>
+        <b>Álvaro Ferrer · Valencia</b>
+        <span>Lo construyo, lo instalo y lo mantengo yo. No hay equipo de cuentas, ni comercial, ni becario: hablas conmigo de principio a fin, y en la llamada estoy yo.</span>
+      </div>
+    </div>
+
+    <div class="hueco">
+      <b>[Prueba social]</b>
+      <span>Aquí va tu primer caso real: nombre de la clínica y resultado verificable, con permiso. Hasta que lo tengas, este hueco se queda como está — <b>la demo que has visto en el vídeo es la prueba</b>.</span>
+    </div>
+
+    <p class="nota"><b>Aquí es donde el programa no transige.</b> Prohibido inventar testimonios, capturas de resultados que no existen o logos de clientes que no son tuyos: además de ser mentira, se nota y le cuesta el negocio a quien lo hace. Por eso el hueco está marcado y vacío. Lo que sí tienes hoy es lo que ninguna agencia veterana puede enseñar: <b>tu solución funcionando</b>. Al quitar el botón de la demo, esa prueba vive entera dentro del bloque 2 del VSL — y por eso ese bloque es el intocable.</p>
+  </section>
+
+  <!-- ═══ CTA intermedio ═══ -->
+  <div class="cta-zona desarrollo">
+    <button class="cta" onclick="alFormulario()">Quiero ver si encaja en mi clínica</button>
+    <p class="bajo">Veinte minutos. Sales sabiendo si esto te sirve o no.</p>
+  </div>
+
+  <!-- ═══ Cómo trabajo ═══ -->
+  <section class="seccion desarrollo">
+    <span class="preg">Responde: ¿qué es esto exactamente?</span>
+    <span class="eyebrow">Cómo trabajo</span>
+    <h2>Se empieza por un piloto acotado</h2>
+    <p class="entradilla">Nadie firma un proyecto grande con alguien a quien acaba de conocer. Yo tampoco lo haría.</p>
+
+    <ul class="piloto">
+      <li><span class="tic"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Un alcance pequeño y escrito.</b> Definimos juntos qué entra y qué no, y queda por escrito antes de empezar.</div></li>
+      <li><span class="tic"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Entregado en días, no en meses.</b> Si algo tarda semanas en verse funcionando, es que se ha planteado mal.</div></li>
+      <li><span class="tic"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Con los datos de tu clínica.</b> No una maqueta bonita: tu agenda, tus tratamientos, tus pacientes.</div></li>
+      <li><span class="tic"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4L5 9l4.5-6"/></svg></span><div><b>Y si no encaja, se queda ahí.</b> Ves funcionando lo que has contratado antes de que hablemos de nada más grande.</div></li>
+    </ul>
+
+    <p class="nota"><b>Ni un precio en toda la página, y es deliberado.</b> Los números viven en la llamada, donde puedes explicar el valor antes de decir la cifra. Una página que pone precio filtra por precio; una que explica el piloto filtra por encaje.</p>
+  </section>
+
+  <!-- ═══ Objeciones ═══ -->
+  <section class="seccion desarrollo">
+    <span class="preg">Responde: ¿qué pasa si hago clic ahora?</span>
+    <span class="eyebrow">Lo que me preguntan siempre</span>
+    <h2>Las dudas, antes de la llamada</h2>
+
+    <div class="faq" id="faq">
+      <div class="faq-item">
+        <button class="faq-q" onclick="alternaFaq(this)">¿Esto sustituye a mi recepcionista?<span class="mas"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 2v11M2 7.5h11"/></svg></span></button>
+        <div class="faq-r">No, y no lo pretende. Le quita de encima la tarea que nunca llega a hacer, que es perseguir citas caídas mientras atiende a quien tiene delante. Todo lo demás lo sigue haciendo ella.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="alternaFaq(this)">¿Y si el paciente contesta cualquier cosa?<span class="mas"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 2v11M2 7.5h11"/></svg></span></button>
+        <div class="faq-r">La conversación va guiada: el paciente elige entre los huecos que le ofreces o dice que ahora no puede. No hay sitio para el malentendido, y cuando algo se sale del guion la conversación te llega a ti.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="alternaFaq(this)">¿Tengo que cambiar mi programa de gestión?<span class="mas"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 2v11M2 7.5h11"/></svg></span></button>
+        <div class="faq-r">No. Se conecta a lo que ya usas. Si tu programa no deja conectarse, te lo digo en la llamada y te explico la alternativa — o te digo que no puedo ayudarte, que también pasa.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="alternaFaq(this)">¿Cuánto tarda en estar funcionando?<span class="mas"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 2v11M2 7.5h11"/></svg></span></button>
+        <div class="faq-r">El piloto se entrega en días. Lo verás corriendo con tus datos antes de que te dé tiempo a olvidarte de que lo contrataste.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="alternaFaq(this)">¿Y los datos de mis pacientes?<span class="mas"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 2v11M2 7.5h11"/></svg></span></button>
+        <div class="faq-r">Firmamos el contrato de encargo de tratamiento que exige el RGPD antes de tocar nada, y los datos se quedan donde ya están. En la llamada te lo explico con papeles delante.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="alternaFaq(this)">¿Y si en mi caso no funciona?<span class="mas"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 2v11M2 7.5h11"/></svg></span></button>
+        <div class="faq-r">Te lo digo en la llamada, antes de que pagues nada. Prefiero perder un piloto que meterme en uno que no va a salir bien.</div>
+      </div>
+    </div>
+
+    <p class="nota"><b>Las objeciones se contestan antes de la llamada, no durante.</b> Cada respuesta quita un motivo para no reservar, y la última —«te digo que no si es que no»— es la que más reuniones llena: la honestidad por adelantado desactiva el miedo a la llamada de venta. <b>Ojo con la del RGPD:</b> en tu página real, esa redacción la validas con tu gestor. Esto es orientación práctica, no asesoría legal.</p>
+  </section>
+
+  <!-- 5 + 6 · FORMULARIO Y CALENDARIO, EN EL MISMO FLUJO -->
+  <section class="pieza seccion" data-n="5" id="zona-flujo">
+    <span class="eyebrow desarrollo">El último paso</span>
+    <h2 class="desarrollo">Veinte minutos y sales sabiendo si esto te sirve</h2>
+
+    <div class="flujo">
+      <div class="flujo-cab">
+        <h2>Reserva una llamada de 20 minutos</h2>
+        <p>Tres preguntas y eliges hueco. No hace falta preparar nada.</p>
+      </div>
+      <div class="pasos"><i id="p1"></i><i id="p2"></i><i id="p3"></i><i id="p4"></i></div>
+
+      <div class="paso ver" id="paso1">
+        <h3>¿Eres el dueño o socio de la clínica?</h3>
+        <div class="opciones">
+          <button class="op" onclick="responde1('Dueño o socio')"><b>Sí, es mi clínica</b></button>
+          <button class="op" onclick="responde1('Equipo')">Trabajo en la clínica, pero no decido yo</button>
+        </div>
+      </div>
+
+      <div class="paso" id="paso2">
+        <h3>¿En qué tramo de facturación mensual está tu clínica ahora mismo?</h3>
+        <p class="justifica">Te lo preguntamos para proponerte el alcance que encaja con tu caso, no uno de más.</p>
+        <div class="opciones">
+          <button class="op" onclick="responde2('menos de 15.000 €')">Menos de 15.000 €</button>
+          <button class="op" onclick="responde2('15.000-40.000 €')">Entre 15.000 € y 40.000 €</button>
+          <button class="op" onclick="responde2('40.000-80.000 €')">Entre 40.000 € y 80.000 €</button>
+          <button class="op" onclick="responde2('más de 80.000 €')">Más de 80.000 €</button>
+        </div>
+        <button class="atras" onclick="vuelveA(1)">← Atrás</button>
+      </div>
+
+      <div class="paso" id="paso3">
+        <h3>¿Cómo te localizo?</h3>
+        <div class="campos">
+          <div class="campo"><label for="f-nombre">Nombre y apellidos</label><input id="f-nombre" type="text" autocomplete="name" placeholder="Elena Sanchis"></div>
+          <div class="campo"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email" inputmode="email" placeholder="elena@clinicaensanche.es"></div>
+          <div class="campo"><label for="f-tel">Teléfono</label><input id="f-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="600 000 000"></div>
+          <div class="campo"><label for="f-web">Web de la clínica</label><input id="f-web" type="text" placeholder="clinicaensanche.es"></div>
+        </div>
+        <label class="consent">
+          <input type="checkbox" id="f-ok" onchange="document.getElementById('falta-consent').style.display='none'">
+          <span>He leído y acepto la <button type="button" onclick="abrePrivacidad()">política de privacidad</button>. Consiento que Álvaro Ferrer trate mis datos para contactar conmigo sobre esta consulta.</span>
+        </label>
+        <p class="falta" id="falta-consent">Marca la casilla para que pueda escribirte.</p>
+        <button class="enviar" onclick="envia()">Ver los huecos disponibles</button>
+        <button class="atras" onclick="vuelveA(2)">← Atrás</button>
+      </div>
+
+      <div class="paso" id="paso4">
+        <span class="marca6"><i>6</i> Calendario, al final del mismo formulario — no en otra página</span>
+        <h3>Elige el hueco que te venga bien</h3>
+        <div class="heredado">
+          <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9l3.5 3.5L14 5.5"/></svg>
+          <span>Reservas como <b id="eco-nombre"></b> · <b id="eco-email"></b> — no hace falta que lo escribas otra vez.</span>
+        </div>
+        <div class="dias" id="dias"></div>
+        <div class="horas" id="horas"></div>
+      </div>
+
+      <div class="paso" id="paso5">
+        <div class="listo">
+          <div class="tic">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5l5.5 5.5L21 8"/></svg>
+          </div>
+          <h3>Reunión reservada</h3>
+          <div class="cuando" id="eco-cita"></div>
+          <p>Te acabo de mandar la confirmación a <b id="eco-email2"></b>. Si te surge cualquier cosa antes, respóndeme a ese mismo correo.</p>
+        </div>
+      </div>
+    </div>
+    <p class="nota"><b>Piezas 5 y 6 — Formulario corto y calendario en el mismo flujo.</b> Tres preguntas, ni una más: empieza con poca fricción y añade solo si te sobra calidad mala, nunca al revés. La línea en cursiva del tramo de facturación <b>es el recurso entero: con ella el abandono baja mucho</b>. El calendario no está en otra página y <b>los datos no se piden dos veces</b>. Vigila que del que empieza el formulario lo termine cerca del <b>45%</b>, y que el aviso te llegue al móvil en <b>menos de 5 minutos</b>.</p>
+  </section>
+
+  <footer class="pie">
+    Álvaro Ferrer · Valencia<br>
+    <button onclick="abrePrivacidad()">Política de privacidad</button>
+    <p class="legal">Maqueta de clase con datos ficticios. Ninguna cifra de esta página es una promesa de resultados.</p>
+  </footer>
+</div>
+
+<!-- Barra de reserva: aparece cuando el hero queda atrás y se aparta al llegar al formulario -->
+<div class="barra" id="barra">
+  <div class="txt"><b>Llamada de 20 minutos</b>Sin compromiso, y te digo si puedo ayudarte</div>
+  <button onclick="alFormulario()">Reservar</button>
+</div>
+
+<!-- Aviso de cookies: se decide ANTES de que se dispare ningún pixel -->
+<div class="cookies" id="cookies">
+  <p>Uso cookies propias y de terceros para medir de dónde llegan las visitas. El píxel de seguimiento no se activa hasta que tú lo decidas.</p>
+  <button class="enlace" onclick="abrePrivacidad()">Más información</button>
+  <button onclick="cookies(false)">Solo las necesarias</button>
+  <button class="si" onclick="cookies(true)">Aceptar</button>
+</div>
+
+<div class="velo" id="velo" onclick="cierraSiFuera(event)">
+  <div class="modal">
+    <h3>Política de privacidad</h3>
+    <p>Texto de ejemplo. En tu página real, esta es la política que redactas para tu negocio.</p>
+    <h4>Quién trata tus datos</h4>
+    <p>Álvaro Ferrer, con domicilio en Valencia. Puedes escribirme a hola@alvaroferrer.es para cualquier cuestión sobre tus datos.</p>
+    <h4>Para qué los uso</h4>
+    <p>Para ponerme en contacto contigo sobre la consulta que me envías y preparar la reunión que reserves. Nada más: no cedo tus datos a terceros ni te apunto a ninguna lista sin que lo pidas.</p>
+    <h4>Cuánto los conservo</h4>
+    <p>Mientras dure nuestra relación comercial y, después, el tiempo que exija la ley.</p>
+    <h4>Tus derechos</h4>
+    <p>Puedes acceder a tus datos, rectificarlos, suprimirlos, oponerte al tratamiento y solicitar su portabilidad escribiendo a la dirección de arriba.</p>
+    <div class="aviso">Esto es una maqueta de clase con texto de ejemplo: no es una política de privacidad válida ni asesoría legal. La tuya la validas con un profesional.</div>
+    <button class="cerrar" onclick="cierraPrivacidad()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════ El VSL simulado ═══════════════════
+   Subtítulos literales del ejemplo relleno de recursos/guion-vsl.md (F3).
+   El bloque 2 es el central y el más largo: la demo funcionando, con
+   la URL a la vista. */
+
+const VSL_DUR = 44;        // lo que dura esta maqueta
+const VSL_MOSTRADO = 180;  // lo que marca el reloj: 3 min, la duración de un VSL de verdad
+const BLOQUES = {
+  1:"Bloque 1 · A quién ayudo y con qué dolor",
+  2:"Bloque 2 · «No me creas, mira esto» — intocable",
+  3:"Bloque 3 · Cómo trabajo",
+  4:"Bloque 4 · Qué pasa al agendar",
+  5:"Bloque 5 · Qué hacer ahora",
+};
+const GUION = [
+  {t:0,  b:1, e:"cara",     s:"Son las seis y cuarto de un martes. Llama la señora de las seis y media: que le ha surgido algo."},
+  {t:6,  b:1, e:"cara",     s:"Cuelgas, miras el hueco y sabes lo que va a pasar: no lo rellena nadie. Dame tres minutos."},
+  {t:11, b:2, e:"pantalla", s:"No voy a pedirte que me creas. Mira esto."},
+  {t:15, b:2, e:"pantalla", s:"Jorge cancela su cita de las once y media. Y a partir de aquí no interviene nadie."},
+  {t:21, b:2, e:"pantalla", s:"El sistema le escribe, le ofrece los huecos que de verdad tienes libres, y él pulsa la hora que le viene bien."},
+  {t:26, b:2, e:"pantalla", s:"La agenda se recoloca sola. Y esto no es un montaje: en la llamada la abrimos juntos, con tu agenda delante."},
+  {t:31, b:3, e:"cara",     s:"Me llamo Álvaro Ferrer, lo construyo yo, y no empezamos por un proyecto grande: empezamos por un piloto acotado."},
+  {t:36, b:4, e:"cara",     s:"Veinte minutos. Y si veo que no puedo ayudarte, te lo digo en esa misma llamada."},
+  {t:41, b:5, e:"cara",     s:"Justo debajo tienes tres preguntas. Las respondes y eliges hueco. Nos vemos dentro."},
+];
+
+let t = 0, corriendo = false, reloj = null;
+
+const $ = id => document.getElementById(id);
+const mmss = seg => Math.floor(seg/60) + ":" + String(Math.floor(seg%60)).padStart(2,"0");
+
+function alternaPlay(ev){
+  if (ev) ev.stopPropagation();
+  corriendo ? pausa() : reproduce();
+}
+
+function reproduce(){
+  if (t >= VSL_DUR) t = 0;
+  corriendo = true;
+  $("poster").classList.add("fuera");
+  $("subs").classList.add("ver");
+  $("btn-play").innerHTML = '<svg width="14" height="16" viewBox="0 0 14 16" fill="#fff"><path d="M1 1h4v14H1zM9 1h4v14H9z"/></svg>';
+  clearInterval(reloj);
+  reloj = setInterval(() => {
+    t += 0.1;
+    if (t >= VSL_DUR){ t = VSL_DUR; pausa(); }
+    pintaVsl();
+  }, 100);
+  pintaVsl();
+}
+
+function pausa(){
+  corriendo = false;
+  clearInterval(reloj);
+  $("btn-play").innerHTML = '<svg width="14" height="16" viewBox="0 0 14 16" fill="#fff"><path d="M1 1v14l12-7z"/></svg>';
+}
+
+function saltaA(ev){
+  ev.stopPropagation();
+  const caja = ev.currentTarget.getBoundingClientRect();
+  t = Math.max(0, Math.min(VSL_DUR, ((ev.clientX - caja.left) / caja.width) * VSL_DUR));
+  $("poster").classList.add("fuera");
+  $("subs").classList.add("ver");
+  pintaVsl();
+}
+
+function pintaVsl(){
+  let linea = GUION[0];
+  for (const l of GUION) if (t >= l.t) linea = l;
+
+  $("subs").querySelector("span").textContent = linea.s;
+  $("esc-cara").classList.toggle("ver", linea.e === "cara");
+  $("esc-pantalla").classList.toggle("ver", linea.e === "pantalla");
+  $("rotulo").classList.toggle("ver", t > 0.8 && t < 8);
+
+  const etq = $("bloque-etq");
+  etq.textContent = BLOQUES[linea.b];
+  etq.classList.add("ver");
+
+  // Dentro del bloque 2, la demo avanza sola: la cita se cae y se recupera
+  $("m1").classList.toggle("ver", t >= 16);
+  $("m2").classList.toggle("ver", t >= 19);
+  $("m3").classList.toggle("ver", t >= 23);
+  const est = $("m-est"), hora = $("m-hora");
+  if (t >= 23){ est.textContent = "Recuperada"; est.className = "mini-est e-rec"; hora.textContent = "13:00"; }
+  else if (t >= 15){ est.textContent = "Cancelada"; est.className = "mini-est e-mal"; hora.textContent = "11:30"; }
+  else { est.textContent = "Confirmada"; est.className = "mini-est e-ok"; hora.textContent = "11:30"; }
+
+  $("relleno").style.width = (t / VSL_DUR * 100) + "%";
+  $("reloj").textContent = mmss(t / VSL_DUR * VSL_MOSTRADO) + " / " + mmss(VSL_MOSTRADO);
+}
+
+/* ═══════════════════ Objeciones ═══════════════════ */
+
+function alternaFaq(boton){
+  boton.parentElement.classList.toggle("abierta");
+}
+
+/* ═══════════════════ Formulario y calendario ═══════════════════ */
+
+const lead = { rol:"", tramo:"", nombre:"", email:"", tel:"", web:"" };
+let diaElegido = 0;
+
+function paso(n){
+  for (let i = 1; i <= 5; i++) $("paso" + i).classList.toggle("ver", i === n);
+  for (let i = 1; i <= 4; i++) $("p" + i).classList.toggle("hecho", i <= Math.min(n, 4));
+}
+
+function alFormulario(){
+  $("zona-flujo").scrollIntoView({block:"start"});
+}
+
+function responde1(v){ lead.rol = v; parcial(); paso(2); }
+function responde2(v){ lead.tramo = v; parcial(); paso(3); }
+function vuelveA(n){ paso(n); }
+
+/* Envío parcial: lo que ya ha contestado es tuyo aunque no termine */
+function parcial(){
+  const p = $("pixel");
+  if (document.body.classList.contains("anotado") && p.dataset.cookies === "si"){
+    p.innerHTML = 'pixel: <b>activo</b> · envío parcial capturado';
+  }
+}
+
+function envia(){
+  lead.nombre = $("f-nombre").value.trim();
+  lead.email  = $("f-email").value.trim();
+  lead.tel    = $("f-tel").value.trim();
+  lead.web    = $("f-web").value.trim();
+
+  let falta = false;
+  [["f-nombre", lead.nombre.length > 1],
+   ["f-email",  /.+@.+\..+/.test(lead.email)],
+   ["f-tel",    lead.tel.replace(/\D/g, "").length >= 9]
+  ].forEach(([id, vale]) => {
+    $(id).classList.toggle("mal", !vale);
+    if (!vale) falta = true;
+  });
+  if (falta){ $("f-nombre").focus(); return; }
+  if (!$("f-ok").checked){
+    $("falta-consent").style.display = "block";
+    return;
+  }
+  $("falta-consent").style.display = "none";
+
+  // Los datos viajan solos al calendario: nadie los escribe dos veces
+  $("eco-nombre").textContent = lead.nombre;
+  $("eco-email").textContent  = lead.email;
+  $("eco-email2").textContent = lead.email;
+  pintaDias();
+  paso(4);
+  alFormulario();
+}
+
+/* Calendario: los cinco próximos días laborables */
+function proximosDias(){
+  const dias = [], d = new Date();
+  while (dias.length < 5){
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) dias.push(new Date(d));
+  }
+  return dias;
+}
+const DIAS_SEM = ["dom","lun","mar","mié","jue","vie","sáb"];
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const HORAS = ["9:30","10:15","11:00","12:30","16:00","17:15"];
+let calendario = [];
+
+function pintaDias(){
+  calendario = proximosDias();
+  $("dias").innerHTML = calendario.map((d, i) =>
+    `<button class="dia${i === diaElegido ? " on" : ""}" onclick="eligeDia(${i})">
+       <span>${DIAS_SEM[d.getDay()]}</span><b>${d.getDate()}</b><span>${MESES[d.getMonth()]}</span>
+     </button>`).join("");
+  $("horas").innerHTML = HORAS.map(h =>
+    `<button class="hora-btn" onclick="reserva('${h}')">${h}</button>`).join("");
+}
+
+function eligeDia(i){ diaElegido = i; pintaDias(); }
+
+function reserva(hora){
+  const d = calendario[diaElegido];
+  $("eco-cita").textContent = `${DIAS_SEM[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}, a las ${hora}`;
+  paso(5);
+  alFormulario();
+}
+
+/* ═══════════════════ La barra fija de reserva ═══════════════════ */
+
+function vigilaBarra(){
+  const alto = window.innerHeight;
+  const flujo = $("zona-flujo").getBoundingClientRect();
+  const vsl = $("vsl").getBoundingClientRect();
+  const pasadoElHero = vsl.bottom < 0;
+  const formularioALaVista = flujo.top < alto - 80;
+  const cookiesDecididas = $("cookies").classList.contains("fuera");
+  // Si ya hay un botón de reserva en pantalla, la barra sobra y estorba
+  const ctaALaVista = [...document.querySelectorAll(".cta")].some(b => {
+    const c = b.getBoundingClientRect();
+    return c.height > 0 && c.bottom > 0 && c.top < alto - 40;
+  });
+  $("barra").classList.toggle("ver",
+    pasadoElHero && !formularioALaVista && !ctaALaVista && cookiesDecididas);
+}
+
+/* ═══════════════════ Cookies, privacidad y andamio ═══════════════════ */
+
+function cookies(acepta){
+  $("cookies").classList.add("fuera");
+  const p = $("pixel");
+  p.dataset.cookies = acepta ? "si" : "no";
+  p.classList.toggle("activo", acepta);
+  p.innerHTML = acepta ? 'pixel: <b>activo</b>' : 'pixel: <b>rechazado, no se dispara</b>';
+  vigilaBarra();
+}
+
+function abrePrivacidad(){ $("velo").classList.add("ver"); }
+function cierraPrivacidad(){ $("velo").classList.remove("ver"); }
+function cierraSiFuera(ev){ if (ev.target === $("velo")) cierraPrivacidad(); }
+
+function alternaAnotaciones(){
+  const on = document.body.classList.toggle("anotado");
+  $("btn-anota").classList.toggle("on", on);
+  $("btn-anota").textContent = on ? "Ocultar las 6 piezas" : "Ver las 6 piezas";
+}
+
+/* El esqueleto: la landing con las seis piezas y nada más, como manda la lección */
+function alternaEsqueleto(){
+  const on = document.body.classList.toggle("esqueleto");
+  $("btn-esq").classList.toggle("on", on);
+  $("btn-esq").textContent = on ? "Versión completa" : "Solo el esqueleto";
+  vigilaBarra();
+}
+
+function reiniciar(){
+  pausa();
+  t = 0;
+  $("poster").classList.remove("fuera");
+  $("subs").classList.remove("ver");
+  $("bloque-etq").classList.remove("ver");
+  $("rotulo").classList.remove("ver");
+  pintaVsl();
+
+  Object.keys(lead).forEach(k => lead[k] = "");
+  ["f-nombre","f-email","f-tel","f-web"].forEach(id => { $(id).value = ""; $(id).classList.remove("mal"); });
+  $("f-ok").checked = false;
+  $("falta-consent").style.display = "none";
+  diaElegido = 0;
+  paso(1);
+
+  document.querySelectorAll(".faq-item.abierta").forEach(i => i.classList.remove("abierta"));
+
+  $("cookies").classList.remove("fuera");
+  const p = $("pixel");
+  p.dataset.cookies = "";
+  p.classList.remove("activo");
+  p.innerHTML = 'pixel: <b>en espera del consentimiento</b>';
+  $("barra").classList.remove("ver");
+
+  cierraPrivacidad();
+  if (document.body.classList.contains("anotado")) alternaAnotaciones();
+  if (document.body.classList.contains("esqueleto")) alternaEsqueleto();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") cierraPrivacidad(); });
+window.addEventListener("scroll", vigilaBarra, {passive:true});
+window.addEventListener("resize", vigilaBarra);
+
+paso(1);
+pintaVsl();
+vigilaBarra();
+</script>
+</body>
+</html>

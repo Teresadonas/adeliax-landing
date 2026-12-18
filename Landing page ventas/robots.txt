@@ -1,0 +1,6 @@
+# Se permite a buscadores y asistentes de IA leer la web
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://www.adeliax.com/sitemap.xml
