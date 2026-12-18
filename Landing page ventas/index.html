@@ -137,6 +137,11 @@
     background:radial-gradient(40% 45% at 25% 30%,rgba(111,207,195,.30),transparent 70%),radial-gradient(35% 40% at 80% 60%,rgba(111,207,195,.22),transparent 70%);
     animation:deriva 24s ease-in-out infinite alternate}
   @keyframes deriva{from{transform:translate3d(-3%,0,0)}to{transform:translate3d(3%,4%,0)}}
+  /* rejilla de puntos con un halo que sigue al ratón (en móvil queda fijo) */
+  .hero::after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(15,110,102,.5) 1.2px,transparent 1.6px);background-size:22px 22px;
+    -webkit-mask-image:radial-gradient(360px circle at var(--mx,50%) var(--my,28%),#000,transparent 72%);
+    mask-image:radial-gradient(360px circle at var(--mx,50%) var(--my,28%),#000,transparent 72%)}
   .hero-centro{position:relative;z-index:1;width:min(900px,100% - 40px);margin-inline:auto;padding-top:36px;text-align:center}
   .nicho{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--blanco);border:1px solid var(--borde);font-size:.85rem;font-weight:700;color:var(--enfasis)}
   .hero h1{margin:18px auto 0;max-width:22ch;font-size:clamp(1.9rem,4.4vw,3.1rem);line-height:1.08}
@@ -150,7 +155,14 @@
   .movil-cab{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;border-bottom:1px solid var(--borde);font-size:.88rem;font-weight:700;line-height:1.35}
   .movil-cab small{display:block;font-weight:400;color:var(--texto-2);font-size:.75rem}
   .av{width:36px;height:36px;border-radius:50%;background:var(--acento-suave);display:flex;align-items:center;justify-content:center;color:var(--enfasis);flex:0 0 auto}
-  .chat{display:flex;flex-direction:column;gap:10px;padding:16px 4px 8px;min-height:330px}
+  .chat{display:flex;flex-direction:column;padding:16px 4px 8px;min-height:370px}
+  .chat > *{margin-top:10px}
+  .chat > :first-child{margin-top:0}
+  .hora{display:block;margin-top:4px;text-align:right;font-size:.68rem;color:var(--texto-2)}
+  .hora b{margin-left:3px;letter-spacing:-.25em;color:#9AA9AE;font-weight:700}
+  /* «escribiendo…» antes de cada mensaje de la clínica */
+  .escribiendo{align-self:flex-start;display:none;gap:4px;padding:12px 14px;border-radius:16px;border-bottom-left-radius:4px;background:var(--fondo-2);overflow:hidden}
+  .escribiendo i{width:7px;height:7px;border-radius:50%;background:#8FA3A8}
   .evento{align-self:center;font-size:.74rem;color:var(--texto-2);background:var(--fondo-2);border-radius:999px;padding:5px 12px}
   .msg{max-width:86%;font-size:.88rem;line-height:1.45;padding:10px 13px;border-radius:16px;background:var(--fondo-2);color:var(--texto)}
   .msg.clinica{border-bottom-left-radius:4px}
@@ -160,9 +172,22 @@
   .se-parece{text-align:center;margin-bottom:18px;font-weight:700}
   .js .msg{opacity:0}
   .js .reveal.in .msg{opacity:1;animation:burbuja .45s var(--ease) both}
-  .msg:nth-of-type(1){animation-delay:.4s}
-  .msg:nth-of-type(2){animation-delay:1s}
-  .msg:nth-of-type(3){animation-delay:1.6s}
+  .js .reveal.in .msg.m1{animation-delay:1.3s}
+  .js .reveal.in .msg.m2{animation-delay:2.5s}
+  .js .reveal.in .msg.m3{animation-delay:4.1s}
+  .js .escribiendo{display:flex;opacity:0;max-height:0;padding-block:0;margin-top:0}
+  .js .reveal.in .escribiendo{animation:escribe 1s linear both}
+  .js .reveal.in .e1{animation-delay:.3s}
+  .js .reveal.in .e2{animation-delay:3.1s}
+  .js .reveal.in .escribiendo i{animation:punto .9s ease-in-out 2}
+  .escribiendo i:nth-child(2){animation-delay:.15s!important}
+  .escribiendo i:nth-child(3){animation-delay:.3s!important}
+  @keyframes escribe{0%{opacity:0;max-height:0;padding-block:0;margin-top:0}12%,88%{opacity:1;max-height:40px;padding-block:12px;margin-top:10px}100%{opacity:0;max-height:0;padding-block:0;margin-top:0}}
+  @keyframes punto{0%,100%{transform:none;opacity:.5}50%{transform:translateY(-3px);opacity:1}}
+  /* el doble check pasa a «leído» cuando la paciente responde */
+  .js .reveal.in .m1 .hora b{animation:leido .3s 2.3s both}
+  .js .reveal.in .m3 .hora b{animation:leido .3s 5s both}
+  @keyframes leido{to{color:#2F9BD6}}
   @keyframes burbuja{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .nota-demo{margin-top:12px;text-align:center;font-size:.8rem;color:var(--texto-2)}
 
@@ -180,8 +205,13 @@
 
   /* ── 4. Beneficios ── */
   .tarjetas{margin-top:48px;display:grid;gap:18px}
-  .tarjeta{padding:28px 26px;border-radius:var(--radio);background:var(--fondo);border:1px solid var(--borde);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+  .tarjeta{position:relative;padding:28px 26px;border-radius:var(--radio);background:var(--fondo);border:1px solid var(--borde);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
   .tarjeta:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
+  /* el borde se ilumina donde está el ratón */
+  .tarjeta::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(220px circle at var(--cx,50%) var(--cy,50%),var(--acento),transparent 65%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  .tarjeta:hover::before{opacity:1}
   .icono{width:48px;height:48px;border-radius:14px;background:var(--acento-suave);color:var(--enfasis);display:flex;align-items:center;justify-content:center}
   .tarjeta h3{margin-top:18px}
   .tarjeta p{margin-top:8px;color:var(--texto-2);font-size:1rem}
@@ -194,7 +224,11 @@
   .pasos-linea line{stroke:var(--acento);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:0}
   .js .pasos-linea line{stroke-dashoffset:1}
   .paso{position:relative;padding-left:72px}
-  .paso .num{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:var(--blanco);border:2px solid var(--acento);color:var(--enfasis);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem}
+  .paso .num{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:var(--blanco);border:2px solid var(--acento);color:var(--enfasis);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;transition:background .4s,color .4s,box-shadow .4s}
+  /* el punto de luz baja por la línea y cada paso se enciende al alcanzarlo */
+  .paso.activo .num{background:var(--acento);color:var(--texto);box-shadow:0 0 0 7px rgba(111,207,195,.25)}
+  .pulso{position:absolute;left:18px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--acento);box-shadow:0 0 0 4px rgba(111,207,195,.3),0 0 18px 4px rgba(111,207,195,.7);opacity:0;transition:opacity .3s;pointer-events:none;z-index:1}
+  .pulso.ver{opacity:1}
   .paso h3{font-size:1.25rem;padding-top:10px}
   .paso p{margin-top:8px;color:var(--texto-2)}
   .garantia{margin-top:56px;padding:32px 28px;border-radius:var(--radio);background:var(--blanco);border:2px solid var(--acento)}
@@ -390,6 +424,10 @@
     html{scroll-behavior:auto}
     .hero::before{animation:none}
     .js .msg,.js .reveal.in .msg{opacity:1;animation:none}
+    .js .escribiendo,.js .reveal.in .escribiendo{display:none}
+    .js .reveal.in .hora b{animation:none;color:#2F9BD6}
+    .pulso{display:none}
+    .paso .num,.tarjeta::before{transition:none}
     .js .reveal{opacity:1;transform:none;transition:none}
     .js .pasos-linea line{stroke-dashoffset:0}
     .btn,.tarjeta,.play,.barra,.cal-caja{transition:none}
@@ -475,6 +513,7 @@
               <a class="cal-alt" href="https://calendly.com/teresagarciadonas/consultoria-gratuita-adeliax" target="_blank" rel="noopener">Abrir el calendario</a>
             </div>
           </div>
+        </div>
     </div>
   </div>
 
@@ -543,9 +582,11 @@
           </div>
           <div class="chat" aria-hidden="true">
             <span class="evento">Hace 4 meses de su última visita</span>
-            <div class="msg clinica">¡Hola, Marta! Te escribimos de Tu Clínica. Hace tiempo que no te vemos y queríamos saber qué tal estás 😊 Esta semana nos quedan huecos el martes a las 18:00 y el jueves a las 10:30. ¿Te reservamos alguno?</div>
-            <div class="msg suyo">¡Hola! Justo me lo estaba pensando. El jueves me viene genial.</div>
-            <div class="msg clinica">¡Perfecto! Te dejamos apuntada el jueves a las 10:30. El día antes te mandamos un recordatorio. ¡Hasta el jueves!</div>
+            <div class="escribiendo e1"><i></i><i></i><i></i></div>
+            <div class="msg clinica m1">¡Hola, Marta! Te escribimos de Tu Clínica. Hace tiempo que no te vemos y queríamos saber qué tal estás 😊 Esta semana nos quedan huecos el martes a las 18:00 y el jueves a las 10:30. ¿Te reservamos alguno?<span class="hora">10:02 <b>✓✓</b></span></div>
+            <div class="msg suyo m2">¡Hola! Justo me lo estaba pensando. El jueves me viene genial.<span class="hora">10:15</span></div>
+            <div class="escribiendo e2"><i></i><i></i><i></i></div>
+            <div class="msg clinica m3">¡Perfecto! Te dejamos apuntada el jueves a las 10:30. El día antes te mandamos un recordatorio. ¡Hasta el jueves!<span class="hora">10:15 <b>✓✓</b></span></div>
           </div>
         </div>
         <p class="nota-demo">Ejemplo ilustrativo. Los mensajes se adaptan a tu clínica.</p>
@@ -562,6 +603,7 @@
       </div>
       <div class="pasos reveal">
         <svg class="pasos-linea" aria-hidden="true" focusable="false"><line x1="1" y1="0" x2="1" y2="100%" pathLength="1"/></svg>
+        <span class="pulso" aria-hidden="true"></span>
         <ol>
         <li class="paso">
           <span class="num" aria-hidden="true">1</span>
@@ -1120,11 +1162,18 @@
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var pendiente = false;
+    var pulso = caja.querySelector(".pulso"), pasos = caja.querySelectorAll(".paso");
     function dibuja() {
       pendiente = false;
-      var r = caja.getBoundingClientRect();
-      var f = (innerHeight * 0.75 - r.top) / r.height;
-      linea.style.strokeDashoffset = 1 - Math.min(Math.max(f, 0), 1);
+      var r = svg.getBoundingClientRect(), h = r.height || 1;
+      var f = Math.min(Math.max((innerHeight * 0.62 - r.top) / h, 0), 1);
+      linea.style.strokeDashoffset = 1 - f;
+      pulso.style.transform = "translate3d(0," + (f * h) + "px,0)";
+      pulso.classList.toggle("ver", f > 0 && f < 1);
+      var base = nums[0].getBoundingClientRect().top;
+      for (var i = 0; i < pasos.length; i++) {
+        pasos[i].classList.toggle("activo", f > 0 && f * h >= nums[i].getBoundingClientRect().top - base - 1);
+      }
     }
     function alScroll() { if (!pendiente) { pendiente = true; requestAnimationFrame(dibuja); } }
     // Solo escucha el scroll mientras la sección está en pantalla
@@ -1132,6 +1181,22 @@
       if (e[0].isIntersecting) { window.addEventListener("scroll", alScroll, { passive: true }); dibuja(); }
       else { window.removeEventListener("scroll", alScroll); dibuja(); }
     }).observe(caja);
+  })();
+
+  // Halo de la portada que sigue al ratón y borde iluminado de las tarjetas (solo con ratón y sin «reducir movimiento»)
+  (function () {
+    if (!window.matchMedia || !matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    function sigue(el, vx, vy) {
+      var x = 0, y = 0, pendiente = false;
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect(); x = e.clientX - r.left; y = e.clientY - r.top;
+        if (pendiente) return; pendiente = true;
+        requestAnimationFrame(function () { pendiente = false; el.style.setProperty(vx, x + "px"); el.style.setProperty(vy, y + "px"); });
+      }, { passive: true });
+    }
+    var hero = document.querySelector(".hero");
+    if (hero) sigue(hero, "--mx", "--my");
+    document.querySelectorAll(".tarjeta").forEach(function (t) { sigue(t, "--cx", "--cy"); });
   })();
 
   // Aviso de cookies: la elección se recuerda 12 meses y se puede cambiar desde «Configurar cookies» en el pie
